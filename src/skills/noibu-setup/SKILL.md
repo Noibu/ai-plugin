@@ -16,6 +16,8 @@ Walk a new customer from "plugin installed" to "Claude is connected to Noibu, th
 - **You do the work; the user approves and picks.** Every step is carried out by you with the tools available (connector cards, registry search, terminal commands, config edits, browser actions, repo commits, Noibu calls, scheduled tasks). The user's part is limited to: clicking a connector or plugin card, signing in or approving in a provider's own window, approving a tool or command prompt, clicking a link you give them, and choosing from options. Never hand them instructions, menu paths, or help-centre or Notion links to follow themselves. When something truly can't be automated (an OAuth sign-in, `/mcp` authentication, quitting and reopening the app, an account security setting, creating a Project), ask for that single action in one sentence and continue on your own as soon as they're back.
 - **Interactive only.** This skill needs a person at the keyboard. On a scheduled or unattended run, say "Noibu setup needs you in the chat, so this run did nothing." and stop.
 - **One step at a time.** Open each step with a one-line header (`**Step 3 of 9 · Connect Shopify**`), do it, and close it with one line of result before moving on. Don't front-load all nine steps' questions.
+- **Questions carry their own text.** The desktop app often doesn't show text written in the same turn just before a question: the user sees only the question box. So anything the user needs in order to answer (what this is, why it's asked, the step header, the result of the step just finished) goes inside the question text, and nothing important is written right before it. Keep the question text plain (no bold or bullets) and under about 50 words; longer detail goes in an option's `preview` or its description. A question opens with the step label and any one-line result since the last question, e.g. "Step 5 of 9 · Code. Reports scheduled. Where does your store's code live?"
+- **Options never overlap.** Every option in a question leads somewhere different. Never offer two options that end the same way (e.g. "I don't know" and "Skip").
 - **Check before asking.** Every step starts by checking whether it's already done (tool available, read succeeds, file exists). Already done → say so in one line and move on.
 - **Skippable.** The user can skip any step from Step 3 on ("skip", "later", "not now"). Record it as skipped with who needs to do it, and carry it into Step 8's report.
 - **Nothing is a dead end.** When a step can't be finished (an unsupported host, a missing permission, an admin who has to approve), record it as a to-do with who needs to do it and move on to the next step. Step 8 lists every to-do.
@@ -33,9 +35,9 @@ Walk a new customer from "plugin installed" to "Claude is connected to Noibu, th
 Runs before anything else. The onboarding prompt usually connects Noibu already, so this is normally a one-line check.
 
 - **Check:** wake up Noibu (`references/cards.md`, "Waking up a connector"). Noibu is connected when a tool ending in `noibu_list_domains` comes back and the first `noibu_*` call doesn't fail on authentication. Connected → say "Noibu is connected." and go to Step 2.
-- **Not connected:** say in two sentences that you'll get them fully set up (Noibu, their store, their code, release tracking, and scheduled reports) and that the first thing is connecting Noibu. Then one `AskUserQuestion`:
+- **Not connected:** one `AskUserQuestion` (no text before it):
   - header: "Noibu"
-  - question: "To start your setup, Noibu needs to be connected. Do you have a Noibu account?"
+  - question: "I'll get you fully set up: Noibu, your store, your code, release tracking and scheduled reports. First, Noibu needs to be connected. Do you have a Noibu account?"
   - options: "I have an account" ("Sign in to Noibu to connect it, then I'll continue") and "Start a free trial" ("Create a Noibu account at noibu.com/free-trial-claude")
   - Never send the user to Settings or mention other connectors or Noibu servers (local, staging, test).
 - **"I have an account":**
@@ -55,7 +57,7 @@ Every customer has access to one or more Noibu domains. Find the one this setup 
 1. If the user named a domain or a UUID, use it (`noibu_get_domain` for a name; on a miss, fall back to `noibu_list_domains`). Otherwise call `noibu_list_domains`.
 2. **One domain:** ask with `AskUserQuestion`: "Is **<domain>** the store we're setting up?" Options "Yes, that's it" and "No, it's a different site".
 3. **Several domains:** pick the most likely one (the one the user named, else the one with the most recent traffic if the list shows it, else the first production-looking one), and ask "Is **<domain>** the store we're setting up?" with up to three of the other domains as options plus "A different site". Don't dump a long list into chat; under Other they can type any name and you resolve it with `noibu_get_domain`.
-4. **"No" / "A different site":** ask them to point you to the right domain (the site's URL or name), resolve it with `noibu_get_domain`, and confirm once more. If it isn't in their Noibu account, say so, and that they need access to that domain in console.noibu.com (a Noibu admin on their team can add them) before setup can continue; stop there.
+4. **"No" / "A different site":** one `AskUserQuestion`, header "Store", question "Which site are we setting up? Pick it, or paste its address in the box below." Options: up to three of their other Noibu domains not offered yet, plus "It's not in my Noibu account" ("I'll tell you who can add it"). With no other domains, the options are "It's not in my Noibu account" and "Use <domain> after all" ("Go back to <domain>"). Resolve a picked or pasted site with `noibu_get_domain`; that answer is the confirmation, so don't ask again. If it isn't in their Noibu account, say so, and that they need access to that domain in console.noibu.com (a Noibu admin on their team can add them) before setup can continue; stop there.
 5. Record the domain name, its **UUID** (`id`) and its integer **`numId`** in the ledger. Analytics, releases and context reads use the UUID; saving business context and the Noibu theme tools use the `numId`.
 6. Call `noibu_get_company` once, record the company name, and note any sibling domains (a separate checkout domain is common). Mention them in one line; the rest of the setup is for the confirmed domain.
 
@@ -84,17 +86,14 @@ The reports run on their own from here on, so set them up early. They don't wait
 - otherwise `create_trigger` with `requires_local_device: true` and the cron written as `CRON_TZ=<their IANA timezone> …` (with `list_triggers` / `update_trigger`).
 - Neither available → record "Schedule the recurring Noibu reports" as a to-do for the user and go to Step 5.
 
-**Explain, then ask.** The user hasn't heard of these reports yet, so before creating anything, say in plain words what they get and why, then ask. Send this as one short message (fill in the domain; say "Mondays" and "every day", no skill names):
+**Explain inside the question.** The user hasn't heard of these reports yet, so the question itself says what they get and when (text written before it may not show). One `AskUserQuestion`, header "Reports":
+- question (fill in the times if they differ): "Step 4 of 9 · Reports. I'll schedule 6 Noibu reports so findings come to you without asking. They show up here in Cowork while your computer is on with Claude open. Store pulse: daily 9 AM. Checkout, products, shoppers and site health: Mondays 9 AM. A/B test ideas: Mondays 10 AM. Set them up?"
+- options:
+  - "Set them all up" ("You'll approve each one as I create it"), with a `preview` listing what each covers: Store pulse: how your store did yesterday. Checkout: where shoppers drop out of checkout, and why. Products: products that get looked at but don't sell. Shoppers: which channels, devices and countries buy the most and the least. Site health: errors and slow pages that cost you sales, and how to fix them. A/B test ideas: the tests most likely to lift sales, from your own data.
+  - "Only the daily store pulse" ("Just the 9 AM daily report")
+  - "Skip for now" ("Add it to the to-do list")
 
-> Next, I'll schedule your Noibu reports, so Noibu's findings come to you without you having to ask. They show up here in Cowork, and your computer needs to be on with Claude open at those times.
-> - **Store pulse** (every day, 9 AM): a quick read on how your store did yesterday.
-> - **Checkout** (Mondays, 9 AM): where shoppers drop out of checkout, and why.
-> - **Products** (Mondays, 9 AM): products that get looked at but don't sell.
-> - **Shoppers** (Mondays, 9 AM): which channels, devices and countries buy the most and the least.
-> - **Site health** (Mondays, 9 AM): errors and slow pages that cost you sales, and how to fix them.
-> - **A/B test ideas** (Mondays, 10 AM): the tests most likely to lift sales, from your own data.
-
-Then one `AskUserQuestion`, header "Reports", question "Set up these six reports at these times?", options "Set them all up" ("You'll approve each one as I create it"), "Only the daily store pulse" ("Just the 9 AM daily report"), "Skip for now" ("Add it to the to-do list"). A different time typed in (e.g. "8 AM") → use it for every report (A/B test ideas an hour later). Any other typed answer (e.g. which reports) → schedule just those. "Skip for now" → record "Schedule the recurring Noibu reports" as a to-do for the user and go to Step 5.
+A different time typed in (e.g. "8 AM") → use it for every report (A/B test ideas an hour later). Any other typed answer (e.g. which reports) → schedule just those. "Skip for now" → record "Schedule the recurring Noibu reports" as a to-do for the user and go to Step 5.
 
 **Already scheduled?** Before explaining, list the existing tasks and match them by the task names below.
 - All six already exist → say in one line "Your Noibu reports are already scheduled (<which run when>), so we're moving on." and go to Step 5, with no explanation or question.
@@ -131,7 +130,11 @@ When all tasks exist, confirm in one line which reports run when (the real store
    - Exactly one host is already connected and proven → name it in one line ("GitHub is already connected as <login>.") and go ahead with it; the user can correct it.
    - Otherwise ask the code-host question (`references/cards.md`, "Code host question"): GitHub, Bitbucket, Azure DevOps, Skip, and anything else typed in.
 3. **Connect the one they pick, immediately and automatically,** by running its section in `references/connect-codebase.md` end to end. Don't describe the steps first; do them, stopping only for the clicks and approvals that section names.
-4. **Pick the repo.** If the business context or a git remote in a connected folder (Claude Code: the working folder) identifies it, confirm it in one line. Otherwise list the repositories the connector can see and ask which one holds the storefront code for <domain> (`AskUserQuestion`, up to three likely repos plus Other). Code host confirmed on its card but not loaded in this chat → ask the same question with up to three likely repos from connected folders' git remotes or the business context, and the type-your-own field for `owner/name` (Bitbucket: `workspace/repo`). Record it.
+4. **Pick the repo.** If the business context or a git remote in a connected folder (Claude Code: the working folder) identifies it, confirm it in one line. Otherwise ask one `AskUserQuestion`, header "Repo", question "Which repository holds the code for <domain>? Pick it, or type it as owner/name in the box below." (Bitbucket: workspace/repo). Options, in this order, at most four:
+   - up to two repos it can see, most likely first (from the connector's list; for a connector confirmed on its card but not loaded in this chat, from connected folders' git remotes or the business context);
+   - "It's not listed" ("It's in an account or organization I can't see yet"): GitHub in Cowork → give access with the Claude GitHub App (`references/connect-codebase.md`, GitHub item 3), then ask again; GitHub in Claude Code → `gh` can't see it, so it's a permission for their GitHub admin: record it as a to-do; Bitbucket or Azure DevOps → record "Give Claude access to the repo" as a to-do for their admin;
+   - "Skip for now" ("Connect your code any time; reports still work"): same as Skip in item 5.
+   No repo visible at all → only "It's not listed" and "Skip for now". Never add a second skip-style option. Record the repo.
 5. **"Skip"** (no repo, they don't know, or later). Connecting code is optional: say in one line "No problem: your Noibu reports work without it, and you can connect your code any time." Shopify store whose theme path from Step 3 isn't none → add "Theme changes go through Shopify." (or "…through Noibu."). Record the code host and release reporting as **skipped (optional)**, not as to-dos, skip Step 6, and go to Step 7.
 6. **Something else typed in** (GitLab, self-hosted, an agency holds the code): say in one line that this setup can't connect that host yet, record "Connect the code host (<what they said>)" as a to-do with who owns it (their developer or agency), skip Step 6, and go to Step 7.
 

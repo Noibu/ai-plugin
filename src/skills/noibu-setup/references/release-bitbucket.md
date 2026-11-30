@@ -22,9 +22,8 @@ Use the domain UUID from Step 2 (the UUID, not the `numId`). Only if missing: re
 ## 2. Confirm the details (one click)
 
 Work out sensible defaults instead of asking: the repo from Step 5; the trigger branch = the repo's default branch (`main` if you can't tell); the component = `frontend` (or what the business context or repo name suggests, e.g. `checkout`); a pull request. Then one `AskUserQuestion`:
-- Say why first, in one line of chat: "Next, Noibu should know whenever your site gets an update. Then, if errors spike or sales dip, you can see straight away whether an update caused it."
 - header: "Updates"
-- question: "To turn this on, I'll add one small file to <repo>. It's a one-time change your team can review before it goes in. After that, every update your team ships is logged in Noibu automatically."
+- question (the why goes in the question, since text before it may not show): "Step 6 of 9 · Site updates. Noibu should know whenever your site gets an update, so if errors spike or sales dip you can see whether an update caused it. I'll add one small file to <repo>, a one-time change your team can review first. Sound good?"
 - options: "Sounds good" ("Set it up") and "Change something" ("Which branch, the label, or skip the review")
 - Keep the words the user reads plain: no "push", "main", "pipeline", "webhook", "release event" or "pull request" in the message or the question. Name the branch only if it isn't the repo's default.
 

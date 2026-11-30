@@ -7,7 +7,7 @@ Every choice in this setup is an `AskUserQuestion`: a click answers it straight 
 ## Code host question (Step 5)
 
 - header: "Code"
-- question: "Where does your store's code live?"
+- question: "Step 5 of 9 · Code. <one-line result since the last question, if any> Where does your store's code live?"
 - options, in this order:
   - "GitHub" ("Connect GitHub")
   - "Bitbucket" ("Connect Bitbucket")
@@ -31,6 +31,7 @@ Use this after every connector card (`suggest_connectors`) and `/mcp` sign-in in
    - The one exception is Noibu: the setup can't do anything without it in this chat (SKILL.md Step 1).
 3. **"Skip for now":** record "Connect <thing>" as a to-do for the user and move on as the step describes for a missing connection.
 4. **Typed answers** ("done", "connected", "ok") mean "It's connected"; "skip", "later", "not now" mean "Skip for now".
+5. **The question fails or closes** (it can, when the sign-in window opens or the connection lands while it's on screen): never ask the user to type "connected". Wake up the connector once (below). Its tools are here → treat it as "It's connected" and carry on with no question. Not here → ask the same check-in question once more. If that fails too, record it as **connected (confirmed on the card)** for anything but Noibu and carry on; for Noibu, ask them to type *continue* once they've signed in.
 
 The ADO hand-off is different: the user quits and reopens Claude, so they come back by typing "done" in the chat (`references/connect-codebase.md`).
 
