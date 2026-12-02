@@ -2,12 +2,13 @@
 
 Read this when Stage 2 (or 3) finishes. Stage 4 runs in every mode; Stage 5 only in `full` or after a continue option that ends in a started test.
 
-"SDK file" below is `references/shared/noibu-feature-flag-sdk.md`; `platforms.md` is `references/shared/platforms.md`; "6b", "6c", "Stage 1 step N" and "Rules that apply throughout" are sections of SKILL.md.
+"SDK file" below is `references/shared/noibu-feature-flag-sdk.md`; `platforms.md` is `references/shared/platforms.md`; "6b", "6c" and "Stage 1 step N" are sections of `references/build/start.md`, which also holds "Rules for a build"; "Rules that apply throughout" is in SKILL.md.
 
 ## Stage 4: Hand off
 
 Send the user one short summary of what exists now, as plain structured text (no widget: it asks nothing), only the lines that apply to the mode:
 - the A/B test in Noibu, linked to its console page (`https://console.noibu.com/<domainId>/ab-tests/<testId>`)
+- the design, when a prototype was confirmed: the prototype link, the confirmed version, merchant-supplied copy, and each deviation the code made from it (with the reason)
 - the preview link and how to force B, the QA verdict and any warnings — or that QA will run on production before Start (`full` with no preview)
 - the PR link, and any older PR to close
 - the patch file and the files changed (`preview`)
@@ -18,7 +19,7 @@ Send the user one short summary of what exists now, as plain structured text (no
 Then the gate for the mode:
 
 - **`full`:** `AskUserQuestion` to confirm the merge (options: "I've merged it" / "Hold, I want changes"). Never merge yourself. On "I've merged it", Stage 5.
-- **`pr`, `theme`, `preview`:** the follow-up card from `references/run-modes.md` section 5, so the user can continue to a PR, a theme preview, QA-then-merge, or the full run without starting over. Nothing after the widget; wait. A continue reply resumes at the first stage not yet done, reusing the draft, branch, patch and preview theme already made (a `theme` run that continues to `full` has its QA done, so it goes 2d → Stage 4's merge gate). "Stop here" ends the run with one line on how to resume later.
+- **`pr`, `theme`, `preview`:** the next-step table from `references/run-modes.md` section 5, as the last part of the summary message (markdown text, never a widget or a question), so the user can continue to a PR, a theme preview, QA-then-merge, or the full run without starting over. Nothing after it; wait. A continue reply resumes at the first stage not yet done, reusing the draft, branch, patch and preview theme already made (a `theme` run that continues to `full` has its QA done, so it goes 2d → Stage 4's merge gate). "Stop here" ends the run with one line on how to resume later.
 
 ## Stage 5: Verify live, then start
 

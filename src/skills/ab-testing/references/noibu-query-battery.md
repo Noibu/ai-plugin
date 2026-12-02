@@ -159,7 +159,7 @@ Block 2 says what each outcome means; this section says what to call.
    a paid cohort landing on an expired campaign page is a fix, not a test.
    `{"measures":[{"aggregate":{"measureFunc":"COUNT","target":{"field":"SESSION_ID"},"measureAlias":"sessions"}},{"predefined":{"measure":"BOUNCE_RATE","measureAlias":"bounce"}},{"aggregate":{"measureFunc":"UNIQ","target":{"field":"SESSION_ID"},"measureAlias":"atcSessions","filters":[{"fieldName":"CONVERSION_FUNNEL_DEPTH","operator":"GREATER_THAN_OR_EQUALS","comparisonValues":["1"]}]}}],"filters":[{"fieldFilter":{"fieldName":"LANDING_URL","operator":"STARTS_WITH","comparisonValues":["/pages/<path>"]}}],"groupBy":{"fieldSegments":["UTM_SOURCE","UTM_MEDIUM"]},"orderBy":{"measureAlias":"sessions","direction":"DESCENDING"},"limit":10}`
 11. **Optional queries** — run inside Batch 2, never as a third batch, and
-    only when a candidate depends on one or the goal lens below calls for
+    only when a candidate depends on one or the goal's file calls for
     it:
     - **Mobile web vitals** — page visits filtered DEVICE_TYPE = MOBILE and
       URL IS_ANY_OF [candidate surfaces], groupBy URL: COUNT,
@@ -167,21 +167,9 @@ Block 2 says what each outcome means; this section says what to call.
       Thresholds: LCP 2500ms good / 4000ms poor; CLS 0.1 / 0.25; INP 200ms
       / 500ms. Poor vitals on a test surface become a "Fix first" note.
       `{"measures":[{"aggregate":{"measureFunc":"COUNT","target":{"field":"PAGE_VISIT_ID"},"measureAlias":"visits"}},{"aggregate":{"measureFunc":"QUANTILE_75","target":{"field":"LCP"},"measureAlias":"lcp"}},{"aggregate":{"measureFunc":"QUANTILE_75","target":{"field":"INP"},"measureAlias":"inp"}},{"aggregate":{"measureFunc":"QUANTILE_75","target":{"field":"CLS"},"measureAlias":"cls"}}],"filters":[{"fieldFilter":{"fieldName":"DEVICE_TYPE","operator":"IS_ANY_OF","comparisonValues":["MOBILE"]}},{"fieldFilter":{"fieldName":"URL","operator":"IS_ANY_OF","comparisonValues":["/","/collections/<top>","/products/<top>"]}}],"groupBy":{"fieldSegments":["URL"]},"orderBy":{"measureAlias":"visits","direction":"DESCENDING"},"limit":10}`
-    - **Landing bounce** (bounce-rate goal only, and only once the
-      catalogue has a bounce metric) — sessions groupBy [LANDING_URL,
-      DEVICE_TYPE]: COUNT, predefined BOUNCE_RATE, orderBy COUNT desc,
-      limit 25; for a page-group goal, add a filter LANDING_URL
-      STARTS_WITH the group's path (`/products/`, `/collections/`); for
-      the homepage, LANDING_URL EQUALS `/`. The highest-traffic landing
-      pages with the worst bounce, per device, are where candidates come
-      from.
-      `{"measures":[{"aggregate":{"measureFunc":"COUNT","target":{"field":"SESSION_ID"},"measureAlias":"sessions"}},{"predefined":{"measure":"BOUNCE_RATE","measureAlias":"bounce"}}],"filters":[{"fieldFilter":{"fieldName":"LANDING_URL","operator":"STARTS_WITH","comparisonValues":["/products/"]}}],"groupBy":{"fieldSegments":["LANDING_URL","DEVICE_TYPE"]},"orderBy":{"measureAlias":"sessions","direction":"DESCENDING"},"limit":25}`
-    - **Search cohort** — sessions filtered SEARCH_COUNT ≥ 1, groupBy
-      DEVICE_TYPE: COUNT, CONVERSION_RATE, and a filtered UNIQ(SESSION_ID)
-      at CONVERSION_FUNNEL_DEPTH ≥ 1. If it returns zero rows, search
-      is not instrumented on this domain; drop all search candidates
-      without comment.
-      `{"measures":[{"aggregate":{"measureFunc":"COUNT","target":{"field":"SESSION_ID"},"measureAlias":"sessions"}},{"predefined":{"measure":"CONVERSION_RATE","measureAlias":"cr"}},{"aggregate":{"measureFunc":"UNIQ","target":{"field":"SESSION_ID"},"measureAlias":"atcSessions","filters":[{"fieldName":"CONVERSION_FUNNEL_DEPTH","operator":"GREATER_THAN_OR_EQUALS","comparisonValues":["1"]}]}}],"filters":[{"fieldFilter":{"fieldName":"SEARCH_COUNT","operator":"GREATER_THAN_OR_EQUALS","comparisonValues":["1"]}}],"groupBy":{"fieldSegments":["DEVICE_TYPE"]},"orderBy":{"measureAlias":"sessions","direction":"DESCENDING"},"limit":10}`
+    - **Landing bounce** (bounce-rate goal only) and **Search cohort**
+      (page-views goals): their text and `queryInput` are in
+      `references/goals/bounce-rate.md` and `references/goals/page-views.md`.
     - **Existing tests** — `noibu_list_ab_tests` for the domain, no status
       filter, once per run, inside Batch 2. Any RUNNING or DRAFT test on a
       candidate's surface becomes that card's overlap line; a STOPPED test
@@ -191,22 +179,13 @@ Block 2 says what each outcome means; this section says what to call.
 ## Goal lens (which results carry the argument for each goal)
 
 The battery is the same for every goal; what changes is which numbers
-decide candidates and which optional query earns its place. Read with the
-goal in front of you so the candidates you carry forward act on the goal's
-metric, not on whatever gap happened to be largest.
+decide candidates and which optional query earns its place. That is in
+the goal's own file under `references/goals/` (the index is in
+`references/site-validation.md`, "Which files each goal reads"): read it
+with the goal in front of you, so the candidates you carry forward act on
+the goal's metric and not on whatever gap happened to be largest.
 
-| Goal (success metric) | Decisive results | Optional query worth running in Batch 2 |
-| --- | --- | --- |
-| Add to cart rate | #3 depth 0→1 by device; #5 ATC rate by URL and device, scroll reach vs page height on PDPs; #9 clicks on the top collection page | Mobile web vitals on the top PDPs |
-| Checkout starts (Viewed page: page group Checkout) | #3 depth 1→2 and #8 Checkout-group reach as the baseline; #7 where cart abandoners exit; #9 clicks on /cart (checkout CTA volume vs promo/estimator/popup clicks) | None usually; the cart click list is the story |
-| Checkout conversion rate | #4 first (zero completion counters means the goal is not measurable here: say so once and ship against checkout starts); #3 depth 2→4 by device; #7 exits at checkout URLs | Mobile web vitals on checkout URLs |
-| Product page views (Viewed page: page group Product) | #8 Product-group reach as the baseline; #5 collection and homepage exits and scroll reach; #9 clicks on the top collection page (sort, filters, cards, quick-add) | Search cohort |
-| Collection page views (Viewed page: page group Collection) | #8 Collection-group reach as the baseline; #5 homepage scroll reach vs where collection links sit; #10 landing attribution for cold traffic that never reaches a collection | Search cohort |
-| Bounce rate on page (only once the catalogue has a bounce metric) | The landing bounce query (optional list) as the baseline, for the chosen page or page group by device; #5 scroll reach, duration and exits on those pages (what the median lander sees before leaving); #9 clicks on the landing page (popup dismissals vs navigation); #10 for the page's paid-cold cohort | Landing bounce query (always, for this goal); Mobile web vitals on the landing pages (slow LCP is a common bounce cause, and a "Fix first" note rather than a test) |
-| Viewed page: <URL> | #5 for that URL and the pages that link to it; #9 clicks on the top linking page; #10 for that URL when it is a landing page | None |
-| All goals | Everything, ranked by evidence × exposure × effect | At most one, only if a candidate depends on it |
-
-A goal built from a catalogue metric with no row here: use the Batch 1
+A goal built from a catalogue metric with no goal file: use the Batch 1
 results that measure it most directly, run no optional query for it, and
 write its traffic line as "volume shown at setup" unless a battery query
 already counts its event.

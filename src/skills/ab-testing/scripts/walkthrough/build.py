@@ -1,33 +1,64 @@
 #!/usr/bin/env python3
 """Build the paste-ready walkthrough scripts.
 
-Each file in src/ (except _common.js) becomes scripts/walkthrough/<name>.js, self-contained:
-only the shared helpers that stage references (transitively), then the stage body, wrapped as
+Two kinds of file come out of src/, both written to scripts/walkthrough/:
 
-    await (async () => { try { ... } catch (e) { return JSON.stringify({scriptError}) } })()
+* A single script (SINGLES): one stage, wrapped as
 
-which is exactly what Claude in Chrome's `javascript_tool` evaluates (top-level await,
-last expression returned). Every script returns a JSON string and never throws, so a
-`browser_batch` containing it never stops on a missing element. Output stays readable,
-never minified: the plugin directory's security scan holds minified code for manual
-review. Every script carries its own helpers (about 9 KB more pasted per run than a
-shared library would cost), so no script depends on another having run first and a
-store's CSP cannot break the read.
+      await (async () => { try { ... } catch (e) { return JSON.stringify({scriptError}) } })()
+
+  which is exactly what `javascript_tool` evaluates (top-level await, last expression
+  returned). It returns chunk 1 of its JSON and leaves the whole string on window.__nw.
+
+* A per-page bundle (BUNDLES): the stages that always run together on one page, in order, in
+  one paste. The shared helpers go in once instead of once per stage. Each stage runs in its
+  own try/catch, so one failing stage never loses the others, and the bundle returns ONE JSON
+  object keyed by stage name ({"probe_theme": {...}, "read_home": {...}, ...}), chunked the
+  same way as a single script.
+
+Every file is self-contained (it carries the helpers it uses), so nothing depends on another
+script having run first and a store's CSP cannot break the read. No file throws, so a
+`browser_batch` containing it never stops on a missing element.
+
+Comment lines and blank lines are dropped from the output: the model reads every file and
+types it back, so they are paid for twice. The code itself is left as written, never
+minified: the plugin directory's security scan holds minified code for manual review.
+Comments belong in src/.
+
+A stage that only ever runs inside a bundle gets no single file (dismiss_consent,
+settle_capture, read_policy, capture_blocks, shoot_prep).
 
 Run from anywhere:  python scripts/walkthrough/build.py
 """
-import json
+import math
 import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "src"
-ORDER = [
-    "dismiss_consent", "settle_capture", "read_home", "read_pdp", "add_to_cart", "read_cart",
-    "click_checkout", "read_checkout_entry", "clear_cart", "read_policy", "read_collection",
+
+SINGLES = [
+    "read_home", "probe_theme", "read_collection", "read_pdp", "add_to_cart", "read_cart",
+    "click_checkout", "read_checkout_entry", "clear_cart", "shoot_header",
 ]
+# Output file -> the stages it runs, in order.
+BUNDLES = {
+    "home": ["probe_theme", "read_home", "read_policy"],
+    "pdp_cart": ["read_pdp", "add_to_cart"],
+    "settle": ["dismiss_consent", "settle_capture"],
+    "capture": ["dismiss_consent", "settle_capture", "probe_theme", "capture_blocks", "shoot_prep"],
+}
+DEFAULT_CAP = 3600
+# Inside a bundle, stages whose result is always small get a tighter cap, so the bundle needs
+# fewer chunk items. A stage that passes its own cap to emit() (capture_blocks) keeps it.
+BUNDLE_CAPS = {"probe_theme": 600, "dismiss_consent": 900, "settle_capture": 600, "shoot_prep": 900}
+OWN_CAP_RE = re.compile(r"\bemit\([^;]*?,\s*(\d+)\)")
 HELPER_RE = re.compile(r"^const (\w+) = ", re.M)
 
+
+def strip(text: str) -> str:
+    """Drop comment-only lines and blank lines. Code lines are kept exactly as written."""
+    return "\n".join(l for l in text.splitlines() if l.strip() and not l.strip().startswith("//"))
 
 
 def split_helpers(common: str) -> dict[str, str]:
@@ -36,44 +67,77 @@ def split_helpers(common: str) -> dict[str, str]:
     helpers = {}
     for i, (pos, name) in enumerate(starts):
         end = starts[i + 1][0] if i + 1 < len(starts) else len(common)
-        helpers[name] = common[pos:end].rstrip() + "\n"
+        helpers[name] = strip(common[pos:end]) + "\n"
     return helpers
 
 
-def needed(body: str, helpers: dict[str, str]) -> list[str]:
-    want, queue = set(), [body]
+def needed(texts: list[str], helpers: dict[str, str], skip: tuple[str, ...] = ()) -> list[str]:
+    want, queue = set(), list(texts)
     while queue:
         text = queue.pop()
         for name in helpers:
-            if name not in want and re.search(rf"\b{name}\b", text):
+            if name not in want and name not in skip and re.search(rf"\b{name}\b", text):
                 want.add(name)
                 queue.append(helpers[name])
     return [n for n in helpers if n in want]  # keep definition order
 
 
+def single(name: str, body: str, helpers: dict[str, str]) -> str:
+    prelude = "".join(helpers[n] for n in needed([body], helpers))
+    return (f"await (async () => {{\ntry {{\n{prelude}{body}\n}} catch (e) {{ "
+            f"return JSON.stringify({{ scriptError: String(e && e.message || e), stage: '{name}' }}); }}\n}})()\n")
 
-def build() -> list[tuple[Path, int]]:
+
+def stage_cap(name: str, body: str) -> int:
+    own = OWN_CAP_RE.search(body)
+    return int(own.group(1)) if own else BUNDLE_CAPS.get(name, DEFAULT_CAP)
+
+
+def bundle(stages: list[str], bodies: dict[str, str], helpers: dict[str, str]) -> tuple[str, int]:
+    """One paste for one page. Returns (code, chunk items the batch needs after it)."""
+    # Stage bodies call emit(); here each gets a local emit that only packs, and the bundle
+    # sends the combined object once. So the helper `emit` is left out and its two halves forced in.
+    names = needed([bodies[s] for s in stages] + ["nwPack nwSend"], helpers, skip=("emit",))
+    parts = ["await (async () => {\n", "".join(helpers[n] for n in names),
+             "const nwParts = [];\n"
+             "const nwStage = async (name, cap, fn) => {\n"
+             "  let s;\n"
+             "  try { s = await fn((o, m = cap) => nwPack(o, m)); } catch (e) { s = JSON.stringify({ scriptError: String(e && e.message || e).slice(0, 200), stage: name }); }\n"
+             "  try { JSON.parse(s); } catch (e) { s = JSON.stringify({ capped: true, stage: name, head: String(s).slice(0, 300) }); }\n"
+             "  nwParts.push(JSON.stringify(name) + ':' + s);\n"
+             "};\n"]
+    total = 2
+    for s in stages:
+        cap = stage_cap(s, bodies[s])
+        total += cap + len(s) + 4
+        parts.append(f"await nwStage('{s}', {BUNDLE_CAPS.get(s, DEFAULT_CAP)}, async (emit) => {{\n{bodies[s]}\n}});\n")
+    parts.append("return nwSend('{' + nwParts.join(',') + '}');\n})()\n")
+    return "".join(parts), math.ceil(total / 900) - 1
+
+
+def build() -> list[tuple[str, int, int | None, str]]:
     helpers = split_helpers((SRC / "_common.js").read_text())
-    bodies = {n: "\n".join(l for l in (SRC / f"{n}.js").read_text().splitlines() if not l.startswith("//")) for n in ORDER}
-    headers = {n: "\n".join(l for l in (SRC / f"{n}.js").read_text().splitlines() if l.startswith("//")) for n in ORDER}
+    stages = sorted({s for group in BUNDLES.values() for s in group} | set(SINGLES))
+    bodies = {n: strip((SRC / f"{n}.js").read_text()) for n in stages}
+    out = {}
+    for name in SINGLES:
+        out[name] = (single(name, bodies[name], helpers), None, f"src/{name}.js")
+    for name, group in BUNDLES.items():
+        code, chunks = bundle(group, bodies, helpers)
+        out[name] = (code, chunks, " + ".join(group))
     written = []
-
-    def wrap(name, prelude, body):
-        return (f"await (async () => {{\ntry {{\n{prelude}\n{body}\n}} catch (e) {{ "
-                f"return JSON.stringify({{ scriptError: String(e && e.message || e), stage: '{name}' }}); }}\n}})()\n")
-
-    for name in ORDER:
-        body = bodies[name]
-        names = needed(body, helpers)
-        code = wrap(name, "".join(helpers[n] for n in names), body)
-        text = (f"{headers[name]}\n// Self-contained: carries its own helpers, runs in any tab, in any order.\n"
-                f"// GENERATED by build.py from src/{name}.js. Do not edit here; edit src/ and rebuild.\n"
-                f"// Paste everything below this line into javascript_tool's `text` unchanged. It returns a JSON string.\n" + code)
-        path = HERE / f"{name}.js"; path.write_text(text + "\n"); written.append((path, len(text)))
+    for name, (code, chunks, source) in out.items():
+        tail = f"; chunk items k = 1 to {chunks}" if chunks else ""
+        text = (f"// GENERATED by build.py from {source}. Edit src/ and rebuild. "
+                f"Paste this whole file into javascript_tool's `text`{tail}.\n{code}")
+        (HERE / f"{name}.js").write_text(text)
+        written.append((name, len(text), chunks, source))
+    for stale in HERE.glob("*.js"):
+        if stale.stem not in out:
+            stale.unlink()
     return written
 
 
-
 if __name__ == "__main__":
-    for p, n in build():
-        print(f"{p.name:24s} {n:6d} bytes")
+    for name, size, chunks, source in build():
+        print(f"{name + '.js':24s} {size:6d} bytes  {'chunk items 1-' + str(chunks) if chunks else '':18s}  {source}")

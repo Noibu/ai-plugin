@@ -6,4 +6,4 @@ Read this only when the picked test touches checkout: its `createInput.successMe
 2. **Not split** → carry on to Stage 2.
 3. **If split, stop gracefully before creating anything.** Tell the user, in plain words: this test measures checkout, and checkout on this store runs on `<checkout host>`, which Noibu tracks as a separate site; sessions don't carry across, so the test couldn't count checkouts per version correctly. Say the skill is being improved to support split-domain stores in the near future.
 4. Then ask with `AskUserQuestion`: one option per remaining test in `tests[]` that doesn't touch checkout (same card format as Stage 1 step 4), plus "Stop here for now". Nothing is created in Noibu or the repo until a non-checkout test is picked.
-5. Unattended: stop at this point and leave that message as the run's report.
+5. Unattended: stop at this point and leave that message as the run's last message.
