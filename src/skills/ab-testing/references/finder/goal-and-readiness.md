@@ -166,8 +166,7 @@ reused), the
 browser availability check from "The browser" (`Claude_Browser__tabs_context`,
 plus `list_connected_browsers` always, since Chrome takes desktop
 captures; with no built-in browser tools, `tabs_context_mcp` with
-`createIfEmpty: true` straight away), `TaskCreate` for the three tasks ("Analyze 30 days of Noibu data" →
-"Check the live store" → "Prepare your ranked test ideas"), and the goal question built from the
+`createIfEmpty: true` straight away), and the goal question built from the
 metric catalogue (`AskUserQuestion`; unless the prompt already gave a goal in
 the catalogue). Its answer is that call's result, so the run carries on
 in the same turn. The readiness message (the next one) also opens the run's
@@ -179,6 +178,33 @@ needs, and no others (the list is `references/site-validation.md`,
 "Which files each goal reads"), in the readiness message, together with
 the "Which pages?" question when the answer was Increase page views (or a
 page-scoped Reduce bounce rate).
+
+**The opening line and the tasks.** The first message sent once the goal
+is known (and its pages, when the goal asks "Which pages?") starts with
+this line, word for word, and nothing else in chat:
+
+> This may take a while. I'll analyze your Noibu data, check the ideas against your live store, then show you the ranked tests.
+
+With no browser, the line is "This may take a while. I'll analyze your
+Noibu data, then show you the ranked tests." It is said once per run and
+names no duration.
+
+That same message creates the run's tasks with `TaskCreate`, beside its
+other calls, in this order (SKILL.md, "The task list"):
+
+1. "Analyze 30 days of Noibu data". If readiness widens the window,
+   rename it to match ("Analyze 90 days of Noibu data").
+2. "Read your homepage and store policies" (the site read's Batch A).
+3. One task per Batch B call the goal's file names, worded for the page:
+   "Read your collection page", "Read your product page", "Walk through
+   your cart" (a goal whose cart path stops at the cart) or "Walk through
+   your cart and the start of checkout" (one that reads the checkout
+   entry), "Read <the page>" for a specific-page goal.
+4. "Prepare your ranked test ideas".
+
+With no browser, tasks 2 and 3 are not created. `references/finder/phases.md`
+(Phase 1) says when each one moves. When readiness stops the run, delete
+the tasks in the message that says so.
 
 Then, in the next message, the four readiness reads, all parallel, all
 small (the exact calls are the "Readiness" section of

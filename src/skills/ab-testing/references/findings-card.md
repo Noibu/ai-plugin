@@ -40,7 +40,7 @@ data plus a script that draws it, so it must be passed whole and unedited.
 In the message that ends the finder: `mcp__visualize__read_me` once (module `interactive`,
 silently, unless already called in this chat), then `mcp__visualize__show_widget` with
 `title: "ab_test_findings"`, loading messages such as `["Ranking the tests...", "Laying out the cards..."]`.
-No text before it; after it, exactly the text the build printed under "after the card, send
+No text before it in that message (the run's one opening line was said when it started); after it, exactly the text the build printed under "after the card, send
 exactly:". Without drafts that is:
 
 > Pick a test on the card above when you're ready.

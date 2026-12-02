@@ -86,16 +86,20 @@ This question is for a bare re-invocation only. A request to build a named test,
 
 ## The task list (the progress bar the user watches)
 
-The task list is the progress bar in the user's app, so every task reads as a plain-language line about what is being done for *them*, never as the skill's internal structure. No "Stage", "step", "finder", "candidates.json" or other internal terms; no numbers. Mark each task in progress when its work starts and done when it ends; don't narrate the updates.
+The task list is the progress bar in the user's app, so every task reads as a plain-language line about what is being done for *them*, never as the skill's internal structure. No "Stage", "step", "finder", "candidates.json" or other internal terms; no numbers.
 
-| When | Task (adapt the wording) |
+- **One task per piece of work the person would recognize, named for its purpose**: "Capture your product page at phone size", never "Use the browser". When the task tool takes an active form, give it the same words ("Capturing your product page at phone size").
+- **Create a phase's tasks together, in the order they run**, and only the ones this run will do (no page task for a page the goal doesn't read, no capture task without a browser).
+- **Mark each in progress when its work starts and done when it ends, inside a message the run is already sending.** Never a message for a task update, and never a word about one in chat. Work that runs in one message has its tasks in progress together.
+
+| When | Tasks (adapt the wording to the page, the size and the window) |
 |---|---|
-| Route A | the finder's own tasks: "Analyze 30 days of Noibu data", "Check the live store", "Prepare your ranked test ideas" (`references/finder/goal-and-readiness.md`, Block 2) |
-| Route B | "Check the change against your data and store" |
-| A prototype is opened | "Build an interactive prototype of <title>" (edits, shares and feedback get no tasks) |
+| Route A | "Analyze 30 days of Noibu data"; "Read your homepage and store policies"; one per page the goal reads ("Read your collection page", "Read your product page", "Walk through your cart and the start of checkout"); "Prepare your ranked test ideas" (`references/finder/goal-and-readiness.md`, Block 2) |
+| Route B | "Check the change against your data and store", then the prototype's tasks |
+| A prototype is opened | "Check what's connected"; "Capture your product page at phone size"; when it is built from code, "Rebuild the page from your store's code" and "Compare it with the live page"; "Build the variation and open the prototype" (`references/prototype/README.md`, "Prep"; edits, shares and feedback get no tasks) |
 | A build starts | "Check your store and code setup" (Stage 1 step 6, `references/build/start.md`) |
-| Stage 2 | "Draft the test in Noibu and write the variation code"; in `full` and `pr` also "Open a pull request"; in `preview` and `theme`, "Prepare the code preview" instead |
-| Stage 3, in `full` and `theme` | "Preview the change and run QA" |
+| Stage 2 | "Draft the test in Noibu" (only when no draft exists yet); "Read Noibu's implementation code"; "Write the variation code"; in `full` and `pr`, "Open the pull request"; in `preview`, "Prepare the code for you to read" |
+| Stage 3, in `full` and `theme` | "Set up a preview of the change" (in `theme`, "Put the change on a preview theme"); "QA the change on mobile"; "QA the change on desktop" |
 | Stage 4 | `full`: "Hand off for your review and merge"; partial modes: "Show what was built and offer the next step" |
 | Stage 5, in `full` | "Confirm the code is live and start the test" |
 
@@ -185,4 +189,5 @@ Without a browser, the narrow pass still runs on data, and the prototype is comp
 - **Every card is rendered once, from its file, and nothing follows it.** The findings card, the drafts table and draft cards come only from `build_page.py` output (`Read` the file, pass it verbatim). Never hand-write or edit card HTML, never render the same card twice in a turn, and never send a second, corrected copy with a note about the first: if a card is wrong, rebuild its file, render it once, and say nothing about it. After a prototype confirm, the chat carries only the build's Stage 1b summary and its question (no "Your design is confirmed at version 3…", no link of your own).
 - **Widgets only where something is asked.** A summary that asks nothing (the Stage 1b test summary, the Stage 4 hand-off) is plain structured chat text with real links.
 - **Pick-one-thing questions are never widgets.** The finder's goal question and its pages follow-up are label-only `AskUserQuestion` calls from `references/choice-cards.md`, like the first card, the setup question, the `Your code` question, the connector question and the build's "What would you like to automate?" question. Nothing on the find route calls `show_widget` or `mcp__visualize__read_me` before the findings card.
-- **Don't narrate.** No "I'm now checking…", no summaries between tool calls, no description of what a card, a page or the task list already shows. The chat carries only the cards, the questions the person must answer, a blocker, the prototype's fixed replies (`references/prototype/README.md`), the Stage 1b summary, the merge gate or next-step table, Stage 4's hand-off, and the one-line "what you'll see" message before each page of visible QA. While the finder runs, its own quiet-mode rules (`references/finder/run-rules.md`) apply.
+- **Don't narrate.** No "I'm now checking…", no summaries between tool calls, no description of what a card, a page or the task list already shows. The chat carries only the one opening line of a long phase (below), the cards, the questions the person must answer, a blocker, the prototype's fixed replies (`references/prototype/README.md`), the Stage 1b summary, the merge gate or next-step table, Stage 4's hand-off, and the one-line "what you'll see" message before each page of visible QA. While the finder runs, its own quiet-mode rules (`references/finder/run-rules.md`) apply.
+- **One opening line per long phase.** The finder, a prototype and a build each start with one fixed sentence saying what will happen and that it may take a while, so the person knows the wait is expected. It is said once, word for word, at the top of the message that starts the work, and never repeated or added to: the finder's is in `references/finder/goal-and-readiness.md` (Block 2; route B's in `references/finder/phases.md`, "Narrow pass"), a prototype's in `references/prototype/README.md` ("Prep"), a build's in `references/run-modes.md` (section 4). It promises no duration.

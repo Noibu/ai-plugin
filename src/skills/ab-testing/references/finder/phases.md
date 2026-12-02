@@ -54,8 +54,13 @@ prerequisites. If a batch stops on a navigation error, the fix-up rule in
 `references/site-validation.md` applies once per batch; what is still
 missing after that is a caveat, never re-explored.
 
-Mark "Analyze 30 days of Noibu data" and "Check the live store" complete in the message after
-Block 4 returns (Phase 3, or the rare Phase 2 stop).
+**Tasks move with the blocks**, as `TaskUpdate` calls inside these messages and never in a
+message of their own. The Block 3 message marks "Analyze 30 days of Noibu data" and "Read your
+homepage and store policies" in progress. The Block 4 message marks the homepage task done and
+every page task in progress (its page calls are all written in that one message). The message
+after Block 4 returns (Phase 3, or the rare Phase 2 stop) marks the data task and the page tasks
+done and "Prepare your ranked test ideas" in progress; a page a call could not read is still
+done (what is missing is a caveat). Phase 5's last message marks the last task done.
 
 What makes a candidate worth carrying forward: a measured gap (segment A vs
 segment B, page vs template peers, cohort vs baseline) that is large, sits on
@@ -270,5 +275,11 @@ One described change, checked fast, then straight into its prototype:
    `prototypeComponent`, `prototypeViewport`. Build (`build_page.py page.json`); no card.
 4. **Open the prototype** (`references/prototype/README.md`, entry E4), reusing the tab.
 
-Task: "Check the change against your data and store". No browser: the pass runs on data and the
+The pass's first message starts with this line, word for word, and creates the task "Check the
+change against your data and store" (SKILL.md, "The task list"):
+
+> This may take a while. I'll check the change against your data and your live store, then build a prototype for you to try.
+
+With no browser, "against your data, then build". The prototype that follows adds its own tasks
+but says no second opening line. No browser: the pass runs on data and the
 prototype is composed from the code, or from an outline of the page (`references/prototype/components.md`).

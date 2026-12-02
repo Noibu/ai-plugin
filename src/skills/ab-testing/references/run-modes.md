@@ -112,7 +112,18 @@ A reply that instead changes the test ("make it the whole card, not just the but
 
 Unattended (scheduled, or no reply in this run after a reasonable wait): don't pick `full`. Take `pr` when a PR can be opened, since a PR is reviewable and reversible; otherwise `preview`. Say which was taken, and why, at the top of the run's last message.
 
-Record the mode in the environment profile and add tasks for the stages it includes (Stage 2 always; 3 for `full` and `theme`; 4 always; 5 for `full`), named as SKILL.md's "The task list" names them.
+Record the mode in the environment profile and add tasks for the stages it includes (Stage 2 always; 3 for `full` and `theme`; 4 always; 5 for `full`), named as SKILL.md's "The task list" names them. Each task moves as its own piece of work starts and ends: the pull request task when Stage 2d starts, each QA task when that size's checks start. When one step covers both sizes, the two QA tasks move together. If no preview was possible, delete the preview task; the QA tasks wait for Stage 5.
+
+**The opening line.** The message that starts Stage 2 begins with the mode's line, word for word, and nothing else in chat. It is said once per build and names no duration:
+
+| Mode | Opening line |
+|---|---|
+| `full` | This may take a while. I'll write the variation code, open a pull request, then run QA on mobile and desktop before handing it to you to review and merge. |
+| `pr` | This may take a while. I'll write the variation code and open a pull request for you to review. |
+| `theme` | This may take a while. I'll write the variation code, put it on an unpublished preview theme, then run QA on mobile and desktop. |
+| `preview` | This may take a while. I'll write the variation code and show it to you here. Nothing is pushed or published. |
+
+A continue reply from the next-step table (section 5) starts the same way, naming only the work still to do in the same words ("This may take a while. I'll run QA on mobile and desktop, then hand it to you to review and merge.").
 
 ### When the pick needs a connector
 

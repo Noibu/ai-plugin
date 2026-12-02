@@ -70,10 +70,27 @@ they are done; the build's Stage 1b follows). Any design edit after a confirm re
 copy. Read `state.json` at the start of every turn while a prototype exists, so the loop survives
 context compaction; the spec and its history are on disk, never only in context.
 
-## Prep (one task: "Build an interactive prototype of <title>")
+## Prep
 
-Add that task (SKILL.md, "The task list") and mark it in progress. Edits, shares and feedback
-never get tasks of their own. Then, in as few messages as the dependencies allow:
+**The opening line.** Prep's first message starts with this line, word for word, and nothing
+else in chat (route B has already said its own, so E4 says none: `references/finder/phases.md`,
+"Narrow pass"):
+
+> This may take a while. I'll build a working copy of your page with the variation on it, then open it for you to try.
+
+**The tasks** (SKILL.md, "The task list"), created and moved inside the messages prep already
+sends, never in one of their own:
+
+| Task (adapt the page and the size) | Covers | Created |
+|---|---|---|
+| "Check what's connected" | step 2 | in prep's first message, marked in progress |
+| "Capture your product page at phone size" | step 3 | once step 2 has settled the tier and the browser; not without a browser |
+| "Rebuild the page from your store's code" | `build-from-code.md`, sections 1 and 2 | with it, in tiers 1 and 2 only |
+| "Compare it with the live page" | `build-from-code.md`, sections 3 and 4 | with it, in tiers 1 and 2, only when there is a capture to compare against |
+| "Build the variation and open the prototype" | steps 4 to 6 | with it, always |
+
+Edits, shares and feedback never get tasks of their own. Then, in as few messages as the
+dependencies allow:
 
 1. **Set up the folder.** `prototype/<key>/` next to `page.json`. Write `test.json` (the test's
    `page.json` entry, or for a draft: `title`, `what`, `why`, `setup` built from the draft's
@@ -131,7 +148,7 @@ never get tasks of their own. Then, in as few messages as the dependencies allow
    writes `index.html`. Publish it ("Publishing", below), write `prototype.json`
    (`{"url", "artifactVersion"}`), set `state.json` (`editing`, `version`, `url`), put the URL in
    `page.json` (`tests[rank-1].prototypeUrl` or `drafts[i].prototypeUrl`), rebuild with
-   `build_page.py page.json` (so `candidates.json` carries it), and mark the task done.
+   `build_page.py page.json` (so `candidates.json` carries it), and mark the last task done.
 
 7. **The first reply**, word for word (plus, before it, the one line for screenshots-only
    or the outline page when it applies):

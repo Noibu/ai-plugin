@@ -79,7 +79,9 @@ write page.json, build (which also writes candidates.json) → the findings card
    question (`references/choice-cards.md`) waits for
    Block 2, because its options come from the catalogue that `ToolSearch`
    returns. Tools that `ToolSearch` loads can only be called from the
-   next message, so task creation waits for Block 2 too. If
+   next message, and the tasks are named for the goal's pages, so task
+   creation waits until the goal is known (Block 2, "The opening line and
+   the tasks"). If
    `TaskCreate`/`TaskUpdate` are not returned, skip the task list
    silently.
 2. **Two query batches, maximum.** Run the battery in
@@ -102,8 +104,10 @@ write page.json, build (which also writes candidates.json) → the findings card
    results, findings, or data tables into the chat, and do not describe what
    you are about to do. The only visible process is the task list, when
    the environment has one. Mark a task complete inside whatever message
-   you send next, never in a message of its own. Write one sentence in chat
-   only if you hit a blocker, or when readiness stops the run (Block 2).
+   you send next, never in a message of its own. Chat text during the run
+   is the one opening line (Block 2, "The opening line and the tasks"),
+   and one sentence if you hit a blocker or when readiness stops the run
+   (Block 2).
 6. **The run ends on the findings card**, rendered and followed as
    `references/findings-card.md` says: nothing is published, and no URL
    or summary is added. Anything you would want to tell the person goes
