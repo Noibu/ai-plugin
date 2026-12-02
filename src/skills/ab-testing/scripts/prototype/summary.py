@@ -3,7 +3,7 @@
 
 Turns a test (a page.json test entry, or a candidates.json test) plus the design spec and the
 prototype's context into the SUMMARY object the prototype page renders: title, what, why,
-evidence, KPI tiles, the setup table, dev notes, history, caveats and the builtFrom line.
+evidence, KPI tiles, the setup table, dev notes, caveats and the builtFrom line.
 
 Also holds what is regenerated from the design on every build (spec 8.3):
   what_from_spec(), variation_name(), dev_notes_from_spec(), setup_variations().
@@ -16,9 +16,6 @@ Usage (debugging): python summary.py <prototype-dir>  -> prints summary.json con
 import json
 import sys
 from pathlib import Path
-
-ORIGIN_STATUS = {"finder": "Not live · recommended", "user": "Not live · idea only", "draft": "Draft in Noibu"}
-
 
 def _blocks(capture: dict) -> dict:
     return {b["id"]: b for b in (capture or {}).get("blocks", [])}
@@ -143,14 +140,11 @@ def dev_notes_from_spec(spec: dict, capture: dict, base_notes: str | None = None
 
 
 def build_summary(test: dict, spec: dict, capture: dict, ctx: dict) -> dict:
-    """ctx: domain, goal, dataLine, origin, version, draftId, preparedBy, requestedBy, date,
-    history [{v, summary}], caveats [], captureLine, builtFrom, codeRefs []."""
+    """ctx: domain, goal, dataLine, origin, draftId, requestedBy, caveats [], captureLine,
+    builtFrom, codeRefs []."""
     origin = ctx.get("origin") or test.get("origin") or "finder"
     setup = dict(test.get("setup") or {})
     what = what_from_spec(spec, capture) if spec else (test.get("what") or "")
-    edited = bool(spec) and len((spec or {}).get("editLog", [])) > 1
-    original_what = test.get("what") if (edited and origin != "user" and test.get("what") and test.get("what") != what) else None
-    status = ORIGIN_STATUS["draft"] if ctx.get("draftId") else ORIGIN_STATUS.get(origin, ORIGIN_STATUS["user"])
     traffic = test.get("metricVolume") or "Measured when the test is drafted in Noibu"
     if origin == "user" and not ctx.get("draftId"):
         traffic = "Measured when the test is drafted in Noibu"
@@ -166,11 +160,8 @@ def build_summary(test: dict, spec: dict, capture: dict, ctx: dict) -> dict:
     return {
         "origin": "finder" if show_why else ("draft" if origin == "draft" else "user"),
         "domain": ctx.get("domain", ""),
-        "version": ctx.get("version", 1),
-        "status": status,
         "title": test.get("title", ""),
         "what": what,
-        "originalWhat": original_what,
         "goal": ctx.get("goal") or "",
         "metric": setup.get("successMetric", ""),
         "targeting": setup.get("targeting") or "Everyone",
@@ -179,12 +170,9 @@ def build_summary(test: dict, spec: dict, capture: dict, ctx: dict) -> dict:
         "evidence": evidence[:4] if show_why else [],
         "dataLine": ctx.get("dataLine") if show_why else None,
         "requestedBy": ctx.get("requestedBy") or "the merchant",
-        "preparedBy": ctx.get("preparedBy") or "the merchant",
-        "date": ctx.get("date", ""),
         "setup": [r for r in rows if r[1]],
         "devNotes": dev_notes_from_spec(spec, capture, test.get("devNotes")) if spec else (test.get("devNotes") or ""),
         "codeRefs": ctx.get("codeRefs") or [],
-        "history": ctx.get("history") or [],
         "caveats": ctx.get("caveats") or ["A prototype of the idea on a simulated page. Nothing here is connected to the live store."],
         "captureLine": ctx.get("captureLine", ""),
         "builtFrom": ctx.get("builtFrom", "Built from screenshots of the live page, not from your code."),

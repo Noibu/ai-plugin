@@ -23,6 +23,10 @@ for (const [name, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile', 
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + ': horizontal overflow');
   const text = await p.evaluate(() => document.body.innerText);
   ok(!/type (it )?in (the )?chat|tell me in chat|\/Users\/|\/home\/|draft id/i.test(text), name + ': owner-only text on the page');
+  ok(/This is a prototype\. Nothing here is live on your store\./.test(text), name + ': the not-live line is missing');
+  ok(!(await p.$('.pill, #stats, .callout, #hist-wrap')), name + ': a removed panel is back (pills, counters, feedback note or design history)');
+  ok(!/About this test|What to change/i.test(text), name + ': the "About this test" or "What to change" heading is back');
+  ok(/^(Why this test|Where this test came from)$/.test(await p.$eval('#why-h', (e) => e.textContent)) && (await p.$eval('#why', (e) => e.textContent.trim().length)) > 0, name + ': the why section has no heading or no text');
   const modes = await p.$$eval('.mode', (els) => els.map((e) => e.dataset.mode));
   ok(modes[0] === 'A', name + ': first version is not Original');
   for (const m of modes) {
@@ -39,9 +43,9 @@ for (const [name, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile', 
     if (bars.some((x) => x.v === m && x.t === 'after-buybox') && await p.$('#jump')) {
       await p.click('#jump'); await p.waitForTimeout(900);
       ok(await p.$eval(`.bar[data-version="${m}"]`, (e) => e.classList.contains('on')), `${name}: bar not shown past the button in ${m}`);
-      const before = await p.$eval('#s-bar-n', (e) => +e.textContent);
+      const before = await p.evaluate(() => window.NB.cart());
       await p.click(`.bar[data-version="${m}"] .bar-atc`);
-      ok(await p.$eval('#s-bar-n', (e) => +e.textContent) === before + 1, `${name}: bar add did not count in ${m}`);
+      ok(await p.evaluate(() => window.NB.cart()) === before + 1, `${name}: bar add did not count in ${m}`);
       await p.click('#top-btn'); await p.waitForTimeout(900);
       ok(!(await p.$eval(`.bar[data-version="${m}"]`, (e) => e.classList.contains('on'))), `${name}: bar still shown back at top in ${m}`);
     }

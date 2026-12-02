@@ -170,11 +170,8 @@ __CODE_CSS__
 <body>
 <header class="topbar"><div class="wrap">
   __LOGO__
-  <span class="sp"></span>
-  <span class="pill blue" id="chip-version"></span>
-  <span class="pill" id="chip-status"></span>
 </div></header>
-<div class="notice">A/B test prototype. This is a simulated page: nothing here changes the live store.</div>
+<div class="notice">This is a prototype. Nothing here is live on your store.</div>
 <div class="wrap">
   <section class="pagehead">
     <p class="crumb" id="eyebrow"></p>
@@ -188,19 +185,16 @@ __CODE_CSS__
       <p class="sub" id="try-sub"></p>
       <div class="modes" role="group" aria-label="Version to show" id="modes"></div>
       <div class="row" id="helpers"></div>
-      <dl class="stats" aria-live="polite" id="stats"></dl>
-      <div class="callout"><b>Leave feedback on this page.</b> Use the comment control to point at anything you would change. <span id="owner-note"></span></div>
       <p class="honest">An approximation of the variation, not the code that will ship.</p>
     </div>
     <div class="stagewrap">__STAGE__</div>
   </section>
   <div class="light">
-    <h2>About this test</h2>
-    <div class="two" id="two"></div>
+    <h2 id="why-h"></h2>
+    <div class="why" id="why"></div>
     <h2>How it is set up in Noibu</h2>
     <div class="setup" id="setup"></div>
     <details id="dev"><summary>Notes for developers</summary><div id="dev-body"></div></details>
-    <details id="hist-wrap"><summary>Design history</summary><ul class="hist" id="hist"></ul></details>
   </div>
 </div>
 <footer class="footer"><div class="wrap">
@@ -222,34 +216,30 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': 
 $('#eyebrow').textContent = 'A/B test prototype · ' + S.domain;
 $('#s-title').textContent = S.title;
 $('#s-lede').textContent = S.what;
-$('#chip-version').textContent = 'Prototype v' + S.version;
-$('#chip-status').textContent = S.status;
-if (/draft/i.test(S.status)) $('#chip-status').classList.add('blue'); else if (/recommended/i.test(S.status)) $('#chip-status').classList.add('amber');
 $('#kpis').innerHTML = [['Goal', S.goal], ['Success metric', S.metric], ['Targeting', S.targeting], ['Traffic for this metric', S.traffic]]
   .filter(([, v]) => v).map(([k, v]) => '<div class="kpi"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>').join('');
-$('#owner-note').textContent = 'Prepared by ' + S.preparedBy + ' with Claude on ' + S.date + '. Changes appear here as a new version.';
 const evi = (S.evidence || []).map((e) => '<li>' + esc(e) + '</li>').join('');
-let why;
-if (S.origin === 'finder') why = '<div><p class="lab">Why this test</p><p>' + esc(S.why) + '</p>' + (evi ? '<ul class="evi">' + evi + '</ul>' : '') + (S.dataLine ? '<p class="muted" style="margin-top:12px">Based on ' + esc(S.dataLine) + '</p>' : '') + '</div>';
-else if (S.origin === 'draft') why = '<div><p class="lab">Where this test came from</p><p>Drafted in Noibu before this prototype was made. It is not tied to a measured opportunity from this run.</p></div>';
-else why = '<div><p class="lab">Where this test came from</p><p>Requested directly by ' + esc(S.requestedBy) + '. It is not based on a measured opportunity from Noibu data.</p></div>';
-$('#two').innerHTML = '<div><p class="lab">What to change</p><p>' + esc(S.what) + '</p>' + (S.originalWhat ? '<p class="muted">Originally recommended: ' + esc(S.originalWhat) + '</p>' : '') + '</div>' + why;
+let whyHead = 'Where this test came from', why;
+if (S.origin === 'finder') { whyHead = 'Why this test'; why = '<p>' + esc(S.why) + '</p>' + (evi ? '<ul class="evi">' + evi + '</ul>' : '') + (S.dataLine ? '<p class="muted" style="margin-top:12px">Based on ' + esc(S.dataLine) + '</p>' : ''); }
+else if (S.origin === 'draft') why = '<p>Drafted in Noibu before this prototype was made. It is not tied to a measured opportunity from this run.</p>';
+else why = '<p>Requested directly by ' + esc(S.requestedBy) + '. It is not based on a measured opportunity from Noibu data.</p>';
+$('#why-h').textContent = whyHead;
+$('#why').innerHTML = why;
 $('#setup').innerHTML = S.setup.map(([l, v]) => '<div class="r"><div class="l">' + esc(l) + '</div><div class="v">' + esc(v) + '</div></div>').join('');
 $('#dev-body').innerHTML = '<p>' + esc(S.devNotes) + '</p>' + (S.codeRefs && S.codeRefs.length ? '<ul>' + S.codeRefs.map((c) => '<li><code>' + esc(c) + '</code></li>').join('') + '</ul>' : '');
-$('#hist').innerHTML = (S.history || []).map((h) => '<li><span class="vn">v' + h.v + '</span><span>' + esc(h.summary) + (h.date ? ' <span style="color:var(--muted)">(' + esc(h.date) + ')</span>' : '') + '</span></li>').join('');
 $('#f-caveats').textContent = (S.caveats || []).join(' ');
 $('#f-capture').textContent = S.captureLine || '';
 $('#f-built').textContent = S.builtFrom || '';
 
 /* ---------- the prototype ---------- */
 const phone = $('#phone'), screen = $('#screen');
-const modesEl = $('#modes'), helpers = $('#helpers'), stats = $('#stats');
+const modesEl = $('#modes'), helpers = $('#helpers');
 const COMPARE = !!(CAP && CAP.staticCompare);
 const NOCAP = !phone && !COMPARE;
 $('#try-sub').textContent = NOCAP ? 'There is no capture of the page for this test, so the change is described in words above.'
   : COMPARE ? 'Switch between the page as it is today and the variation. This component is shown as a still comparison.'
   : 'Scroll the page, tap the buttons and switch between the versions. The cart here is simulated.';
-const state = { mode: MODES.length > 1 ? MODES[1].key : 'A', cart: 0, main: 0, viaBar: 0, proxy: false };
+const state = { mode: MODES.length > 1 ? MODES[1].key : 'A', cart: 0 };
 
 function modeButtons() {
   modesEl.innerHTML = MODES.map((m) => '<button class="mode" data-mode="' + esc(m.key) + '" aria-pressed="' + (m.key === state.mode) + '"><b>' + esc(m.label) + '</b><span>' + esc(m.desc) + '</span></button>').join('');
@@ -261,10 +251,9 @@ if (COMPARE) {
   const figs = document.querySelectorAll('.compare figure');
   window.render = function render() { figs.forEach((f) => { f.style.outline = (f.dataset.v === (state.mode === 'A' ? 'A' : 'B')) ? '2px solid var(--primary)' : 'none'; }); };
   render();
-  stats.style.display = 'none';
   return;
 }
-if (NOCAP) { stats.style.display = 'none'; return; }
+if (NOCAP) return;
 
 const toast = $('#toast');
 let toastTimer;
@@ -283,8 +272,8 @@ const atcBase = atc ? atc.textContent : '';
 const badge = $('#badge');
 let flashTimer;
 function syncBars() { document.querySelectorAll('.bar-atc[data-inherit="1"]').forEach((b) => { b.textContent = atc ? atc.textContent : b.textContent; }); }
-function added(viaBar) {
-  state.cart += 1; viaBar ? state.viaBar++ : state.main++;
+function added() {
+  state.cart += 1;
   if (badge) { badge.classList.remove('bump'); void badge.offsetWidth; badge.classList.add('bump'); }
   if (atc) { atc.textContent = 'Added'; syncBars(); }
   say('Added to cart (prototype, not the real store)');
@@ -292,18 +281,18 @@ function added(viaBar) {
   flashTimer = setTimeout(() => { if (atc) { atc.textContent = atc.dataset.label || atcBase; render(); syncBars(); } }, 1400);
   render();
 }
-atcs.forEach((b) => b.addEventListener('click', () => { const v = state.proxy; state.proxy = false; added(v); }));
+atcs.forEach((b) => b.addEventListener('click', () => added()));
 
 /* variation components */
 const bars = [...document.querySelectorAll('.bar, .ovl')];
 const listeners = [];
 const NB = window.NB = {
   cart: () => state.cart, version: () => state.mode, toast: (m) => say(String(m)),
-  add: () => { if (atc) { state.proxy = true; atc.click(); } else added(true); },
+  add: () => { if (atc) atc.click(); else added(); },
   on: (fn) => { if (typeof fn === 'function') listeners.push(fn); },
   scrollTo: (id) => { const el = document.querySelector('.blkwrap[data-id="' + id + '"]'); if (el) screen.scrollTo({ top: el.offsetTop - hdrH(), behavior: 'smooth' }); },
 };
-bars.forEach((bar) => { const b = bar.querySelector('.bar-atc'); if (b) b.addEventListener('click', () => { if (atc) { state.proxy = true; atc.click(); } else added(true); }); });
+bars.forEach((bar) => { const b = bar.querySelector('.bar-atc'); if (b) b.addEventListener('click', () => { if (atc) atc.click(); else added(); }); });
 let atcOut = false;
 if (atc) new IntersectionObserver(([e]) => { atcOut = !e.isIntersecting && e.boundingClientRect.top < e.rootBounds.top; render(); },
   { root: screen, rootMargin: '-' + hdrH() + 'px 0px 0px 0px', threshold: 0 }).observe(atc);
@@ -343,23 +332,21 @@ function render() {
     if (el.textContent !== 'Added') el.textContent = lab;
   });
   const top = screen.scrollTop, max = Math.max(1, screen.scrollHeight - screen.clientHeight);
-  let b = 0, t = 0, any = false;
+  let b = 0, t = 0;
   bars.forEach((bar) => {
     const tr = bar.dataset.trigger, v = Number(bar.dataset.value || 0);
     const show = bar.dataset.version === key && (tr === 'from-load' || (tr === 'after-buybox' && atcOut) ||
       (tr === 'after-scroll-px' && top >= v) || (tr === 'after-scroll-pct' && top / max * 100 >= v) || (tr === 'cart-not-empty' && state.cart > 0));
     bar.classList.toggle('on', show); bar.inert = !show;
-    if (show) { any = true; if (bar.classList.contains('top')) t = bar.offsetHeight; else if (bar.classList.contains('bottom')) b = bar.offsetHeight; }
+    if (show) { if (bar.classList.contains('top')) t = bar.offsetHeight; else if (bar.classList.contains('bottom')) b = bar.offsetHeight; }
   });
   phone.style.setProperty('--bar-b', b + 'px'); phone.style.setProperty('--bar-t', t + 'px'); phone.style.setProperty('--k', scale());
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('s-bar', any ? 'yes' : 'no'); set('s-cart', state.cart); set('s-main', state.main); set('s-bar-n', state.viaBar);
   if (badge) { badge.textContent = state.cart; badge.classList.toggle('show', state.cart > 0); }
   listeners.forEach((f) => { try { f('render'); } catch (e) {} });
 }
 window.render = render;
 
-/* helpers and stats */
+/* helpers */
 const hb = [];
 if (atc) hb.push(['jump', 'Scroll past the button', true]);
 hb.push(['top-btn', 'Back to top', false]);
@@ -369,23 +356,15 @@ if (usesCart) hb.push(['sim-add', 'Put an item in the cart', true]);
 if (atc || usesCart) hb.push(['reset', 'Reset cart', false]);
 helpers.innerHTML = hb.map(([id, l, p]) => '<button class="btn' + (p ? ' primary' : '') + '" id="' + id + '">' + esc(l) + '</button>').join('') +
   ($('#chat-bubble') ? '<label class="chk"><input type="checkbox" id="chat"> Show chat bubble</label>' : '');
-const st = [];
-const onlySticky = bars.length && bars.every((b) => b.classList.contains('bar'));
-if (bars.length) st.push(['s-bar', onlySticky ? 'Sticky bar on screen' : 'Variation element on screen']);
-if (atc || usesCart) st.push(['s-cart', 'Items in cart (simulated)']);
-if (atc) st.push(['s-main', 'Added with the page button']);
-if (atc && bars.length) st.push(['s-bar-n', onlySticky ? 'Added with the sticky bar' : 'Added with the variation']);
-stats.innerHTML = st.map(([id, l]) => '<dt>' + l + '</dt><dd id="' + id + '">0</dd>').join('');
-if (!st.length) stats.style.display = 'none';
 const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
 on('jump', 'click', () => screen.scrollTo({ top: atc.getBoundingClientRect().top - screen.getBoundingClientRect().top + screen.scrollTop + 260, behavior: 'smooth' }));
 on('top-btn', 'click', () => screen.scrollTo({ top: 0, behavior: 'smooth' }));
-on('reset', 'click', () => { state.cart = state.main = state.viaBar = 0; render(); });
-on('sim-add', 'click', () => { state.cart += 1; state.main++; say('Item added (simulated)'); render(); });
+on('reset', 'click', () => { state.cart = 0; render(); });
+on('sim-add', 'click', () => { state.cart += 1; say('Item added (simulated)'); render(); });
 (SPEC.scenarios || []).forEach((sc, i) => on('sc-' + i, 'click', () => {
   const a = sc.action;
-  if (a === 'add-to-cart') { state.cart += 1; state.main++; say('Item added (simulated)'); render(); }
-  else if (a === 'reset-cart') { state.cart = state.main = state.viaBar = 0; render(); }
+  if (a === 'add-to-cart') { state.cart += 1; say('Item added (simulated)'); render(); }
+  else if (a === 'reset-cart') { state.cart = 0; render(); }
   else if (a === 'top') screen.scrollTo({ top: 0, behavior: 'smooth' });
   else if (a.startsWith('scroll:')) NB.scrollTo(a.slice(7));
 }));
@@ -669,8 +648,6 @@ def build(d: Path) -> str:
     else:
         test = json.loads((d / "test.json").read_text())
         ctx = json.loads((d / "context.json").read_text()) if (d / "context.json").exists() else {}
-        ctx.setdefault("version", spec.get("specVersion", 1))
-        ctx.setdefault("history", [{"v": e.get("v"), "summary": e.get("summary", ""), "date": e.get("date")} for e in spec.get("editLog", [])])
         summ = build_summary(test, spec, cap, ctx)
     sizes: list = []
     stage, desk, custom = render_stage(d, cap, spec, sizes)

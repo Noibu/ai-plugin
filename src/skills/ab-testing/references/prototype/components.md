@@ -61,7 +61,7 @@ component's element. The helper `NB`:
 
 | Call | Does |
 |---|---|
-| `NB.add()` | adds to the simulated cart through the page's own add-to-cart (counts as "added with the variation") |
+| `NB.add()` | adds to the simulated cart through the page's own add-to-cart |
 | `NB.cart()` | the simulated cart count |
 | `NB.toast(text)` | shows a short message in the phone, for actions the prototype doesn't model ("Opens checkout (prototype, not the real store)") |
 | `NB.on(fn)` | `fn('render')` after every redraw, `fn('scroll')` on scroll |
@@ -86,7 +86,7 @@ the change is easiest to make on the real page and needs no interaction; add hot
 second `custom` overlay if a tap should do something.
 
 `describe` is one plain sentence of what the shopper sees; it becomes the version's description,
-"What to change" and the dev notes, so write it for a merchant.
+the line under the page's title and the dev notes, so write it for a merchant.
 
 ## When there's no capture
 

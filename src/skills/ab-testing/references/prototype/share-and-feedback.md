@@ -1,7 +1,7 @@
 # Sharing the prototype and reading teammate feedback
 
-The page is written for someone who never saw the chat (what the test is, why, how it's set up,
-what changed between versions), so teammates open **the same artifact** the merchant is editing.
+The page is written for someone who never saw the chat (what the test is, why, how it's set up),
+so teammates open **the same artifact** the merchant is editing.
 They see every later version. Whether they can comment or edit is the artifact's own sharing
 setting, which the skill never changes.
 
