@@ -9,12 +9,14 @@ Usage:
   python build_page.py page.json
       writes candidates.json, findings-card.html and drafts-table.md next to page.json
   python build_page.py page.json draft <rank> <draft id> <flag key> <created|existing>
-      writes draft-card-<rank>.html: the test's card once it is a draft in Noibu
+      writes draft-card-<rank>.html: the test's card once it is a draft in Noibu, with one
+      button, Automate the implementation, which starts the build
 
 findings-card.html (references/findings-card.md) has one block per ranked test under "New
 opportunities": "What to change", "Why this test", then the buttons Preview test and create
-prototype (always), Create A/B test in Noibu, Implement full A/B test. One muted "Also seen,
-outside this goal" line follows when `outsideGoal` has entries, and one "Notes" line for `caveats`.
+prototype and Create A/B test in Noibu. A test that is already a draft shows its draft block
+instead (the draft link and Automate the implementation). One muted "Also seen, outside this
+goal" line follows when `outsideGoal` has entries, and one "Notes" line for `caveats`.
 
 drafts-table.md is the "Already drafted in Noibu" section, written only when page.json `drafts`
 has entries: a markdown table, one row per draft (its console link, what the variation changes,
@@ -69,11 +71,11 @@ from urllib.parse import quote
 from datetime import datetime, timezone
 from pathlib import Path
 
-SLASH_COMMAND = "ab-testing-v2"  # the slash command the implement buttons start the build with
+SLASH_COMMAND = "ab-testing-v2"  # the slash command the Automate button starts the build with
 
 L_PREVIEW = "Preview test and create prototype"
 L_CREATE = "Create A/B test in Noibu"
-L_IMPLEMENT = "Implement full A/B test"
+L_AUTOMATE = "Automate the implementation"
 
 
 def esc(s):
@@ -99,10 +101,10 @@ def create_prompt(page: dict, rank: int, n: int, title: str) -> str:
     return f'Create test {rank} of {n}, "{_label(title)}", in Noibu from the A/B test recommendations for {page["domain"]}.'
 
 
-def implement_prompt(page: dict, rank: int, n: int, title: str, draft_id: str | None = None) -> str:
-    s = (f'/{SLASH_COMMAND} Implement test {rank} of {n}, "{_label(title)}", end to end from the A/B test '
-         f"recommendations for {page['domain']}.")
-    return s + (f" It's already in Noibu as A/B test {draft_id}." if draft_id else "")
+def automate_prompt(page: dict, rank: int, n: int, title: str, draft_id) -> str:
+    # Names the test and its draft, never how much to automate: the build asks that itself.
+    return (f'/{SLASH_COMMAND} Automate test {rank} of {n}, "{_label(title)}", from the A/B test '
+            f"recommendations for {page['domain']}. It's already in Noibu as A/B test {draft_id}.")
 
 
 # --- card chrome (show_widget host variables) ---
@@ -179,13 +181,11 @@ def _fill(template: str, values: dict) -> str:
 
 def _new_buttons(page: dict, rank, n, st: str) -> list:
     return [(L_PREVIEW, prototype_prompt(page, rank, n, st), True),
-            (L_CREATE, create_prompt(page, rank, n, st), False),
-            (L_IMPLEMENT, implement_prompt(page, rank, n, st), False)]
+            (L_CREATE, create_prompt(page, rank, n, st), False)]
 
 
 def _drafted_buttons(page: dict, rank, n, st: str, draft_id) -> list:
-    return [(L_PREVIEW, prototype_prompt(page, rank, n, st) + f" It's already in Noibu as A/B test {draft_id}.", True),
-            (L_IMPLEMENT, implement_prompt(page, rank, n, st, draft_id), False)]
+    return [(L_AUTOMATE, automate_prompt(page, rank, n, st, draft_id), True)]
 
 
 def _drafted_text(rank: int, flag_key: str | None, state: str) -> tuple:

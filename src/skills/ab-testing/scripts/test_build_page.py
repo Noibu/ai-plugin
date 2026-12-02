@@ -10,6 +10,10 @@ is run in Node against a small stand-in for the DOM, so Node has to be installed
 The earlier card also drew the drafts. They are now a markdown table sent as chat text
 (drafts-table.md), so the comparison leaves them out and the table has its own checks.
 
+The frozen copy carries the card's current buttons (Preview and Create on a new test, Automate
+the implementation on a draft block), so the comparison is about how the card is drawn. Which
+buttons there are and what they send is pinned separately, in Buttons.
+
 Run:  python3 scripts/test_build_page.py
 """
 import html
@@ -28,11 +32,12 @@ import build_page as new  # noqa: E402
 SIZE_LIMIT = 6500  # bytes, for the 5-test, 2-draft page below
 
 
-# --- the earlier builder, frozen. Don't edit: it is what the new card is compared against. ---
+# --- the earlier builder, frozen. Don't edit how it draws: it is what the new card is compared
+# against. Only its button lists follow the card's. ---
 
 L_PREVIEW = "Preview test and create prototype"
 L_CREATE = "Create A/B test in Noibu"
-L_IMPLEMENT = "Implement full A/B test"
+L_AUTOMATE = "Automate the implementation"
 
 
 def esc(s):
@@ -63,14 +68,13 @@ def create_prompt(page: dict, rank: int, n: int, title: str) -> str:
     return f'Create test {rank} of {n}, "{_label(title)}", in Noibu from the A/B test recommendations for {page["domain"]}.'
 
 
-def implement_prompt(page: dict, rank: int, n: int, title: str, draft_id: str | None = None) -> str:
-    s = (f'/ab-testing-v2 Implement test {rank} of {n}, "{_label(title)}", end to end from the A/B test '
-         f"recommendations for {page['domain']}.")
-    return s + (f" It's already in Noibu as A/B test {draft_id}." if draft_id else "")
+def automate_prompt(page: dict, rank: int, n: int, title: str, draft_id) -> str:
+    return (f'/ab-testing-v2 Automate test {rank} of {n}, "{_label(title)}", from the A/B test '
+            f"recommendations for {page['domain']}. It's already in Noibu as A/B test {draft_id}.")
 
 
-def draft_implement_prompt(page: dict, d: dict) -> str:
-    return (f'/ab-testing-v2 Implement the drafted test "{_label(d["title"])}" end to end for {page["domain"]}. '
+def draft_automate_prompt(page: dict, d: dict) -> str:
+    return (f'/ab-testing-v2 Automate the drafted test "{_label(d["title"])}" for {page["domain"]}. '
             f"It's already in Noibu as A/B test {d['draftId']}.")
 
 
@@ -144,14 +148,13 @@ def build_card(page: dict) -> str:
             continue
         btns = [(L_PREVIEW, prototype_prompt(page, i, n, st), True)]
         btns.append((L_CREATE, create_prompt(page, i, n, st), False))
-        btns.append((L_IMPLEMENT, implement_prompt(page, i, n, st), False))
         blocks.append(_test_card(f"Test {i}", t["title"], t.get("what", ""), btns, title_label="What to change", why=t.get("why")))
     drafts = page.get("drafts") or []
     if drafts:
         blocks.append(f'<p style="{SECTION}">Already drafted in Noibu</p>')
     for d in drafts:
         btns = [(L_PREVIEW, draft_prototype_prompt(page, d), True),
-                (L_IMPLEMENT, draft_implement_prompt(page, d), False)]
+                (L_AUTOMATE, draft_automate_prompt(page, d), False)]
         body_html = _draft_link(page, d["draftId"]) + esc(f" · {d['what']}" if d.get("what") else "")
         blocks.append(_test_card("Draft in Noibu", d["title"], "", btns, body_html=body_html,
                                  title_label="What to change", why=d.get("why")))
@@ -170,8 +173,7 @@ def _draft_block(page: dict, rank: int, t: dict, draft_id: str, flag_key: str | 
     lead = "Created in Noibu" if state == "created" else "Draft in Noibu"
     rest = (f"{' · flag key ' + flag_key if flag_key else ''}. It serves no traffic until it's started, and its "
             "variation code has to be live first.")
-    btns = [(L_PREVIEW, prototype_prompt(page, rank, n, st) + f" It's already in Noibu as A/B test {draft_id}.", True),
-            (L_IMPLEMENT, implement_prompt(page, rank, n, st, draft_id), False)]
+    btns = [(L_AUTOMATE, automate_prompt(page, rank, n, st, draft_id), True)]
     return _test_card(f"{lead} · Test {rank}", t["title"], "", btns, body_html=_draft_link(page, draft_id) + esc(rest))
 
 
@@ -299,6 +301,18 @@ def sends(tree) -> list:
     return out
 
 
+def buttons(tree) -> list:
+    """[(label, message, primary)] for every button, in order."""
+    out = []
+    for n in tree:
+        if isinstance(n, dict):
+            if n["tag"] == "button":
+                out.append(("".join(k for k in n["kids"] if isinstance(k, str)), n["send"],
+                            n["style"].get("background") == "var(--color-text-primary)"))
+            out += buttons(n["kids"])
+    return out
+
+
 # --- pages ---
 
 def _test(title, what, why, setup_title=None, **extra):
@@ -405,8 +419,7 @@ class SameCard(unittest.TestCase):
         expected = []
         for i, t in enumerate(page["tests"], 1):
             st = new._stitle(t)
-            expected += [new.prototype_prompt(page, i, n, st), new.create_prompt(page, i, n, st),
-                         new.implement_prompt(page, i, n, st)]
+            expected += [new.prototype_prompt(page, i, n, st), new.create_prompt(page, i, n, st)]
         self.assertEqual(expected, sends(new_tree(page)))
 
     def test_messages_use_the_setup_title_and_the_card_shows_the_test_title(self):
@@ -415,11 +428,54 @@ class SameCard(unittest.TestCase):
         self.assertIn("Keep Add to cart in view on mobile product pages", json.dumps(tree))
 
 
+AUTOMATE_5120 = ('/ab-testing-v2 Automate test 1 of 3, "Sticky add to cart", from the A/B test recommendations '
+                 "for www.northwindoutfitters.com. It's already in Noibu as A/B test 5120.")
+
+
+class Buttons(unittest.TestCase):
+    """Which buttons a block has, what they are called and what they send, spelled out."""
+
+    @unittest.skipUnless(shutil.which("node"), "Node is needed to run the card's script")
+    def test_a_new_test_offers_preview_and_create_and_nothing_else(self):
+        domain = "www.northwindoutfitters.com"
+        self.assertEqual(
+            [("Preview test and create prototype ↗",
+              'Preview test 1 of 2, "Sticky add to cart bar on mobile product pages", from the A/B test '
+              f"recommendations for {domain} and create an interactive prototype.", True),
+             ("Create A/B test in Noibu ↗",
+              'Create test 1 of 2, "Sticky add to cart bar on mobile product pages", in Noibu from the A/B test '
+              f"recommendations for {domain}.", False)],
+            buttons(new_tree(PAGES["no drafts"]))[:2])
+        self.assertEqual(4, len(buttons(new_tree(PAGES["no drafts"]))))
+
+    @unittest.skipUnless(shutil.which("node"), "Node is needed to run the card's script")
+    def test_a_drafted_test_on_the_findings_card_offers_automate_only(self):
+        found = buttons(new_tree(ALREADY_DRAFTED))
+        self.assertEqual(["Automate the implementation ↗", "Automate the implementation ↗",
+                          "Preview test and create prototype ↗", "Create A/B test in Noibu ↗"],
+                         [label for label, _, _ in found])
+        self.assertEqual(("Automate the implementation ↗", AUTOMATE_5120, True), found[0])
+
+    def test_the_draft_card_has_one_button(self):
+        for state in ("created", "existing"):
+            tree = _Tree()
+            tree.feed(new.build_draft_card(ALREADY_DRAFTED, 1, "5120", "sticky-atc", state))
+            self.assertEqual([("Automate the implementation ↗", AUTOMATE_5120, True)], buttons(tree.root["kids"]))
+
+    def test_no_card_offers_the_old_build_button_or_a_mode(self):
+        cards = [new.build_card(page) for page in PAGES.values()]
+        cards.append(new.build_draft_card(ALREADY_DRAFTED, 1, "5120", "sticky-atc", "created"))
+        for card in cards:
+            self.assertNotIn("Implement", card)
+            self.assertNotIn("end to end", card)
+
+
 class Fragment(unittest.TestCase):
     def test_size(self):
         size = len(new.build_card(TYPICAL).encode())
         self.assertLess(size, SIZE_LIMIT, f"{size} bytes")
-        self.assertLess(size * 2.5, len(legacy_build_card({**TYPICAL, "drafts": []}).encode()))
+        # 2.4, not 2.5: with two buttons a test instead of three, the inline card repeats less
+        self.assertLess(size * 2.4, len(legacy_build_card({**TYPICAL, "drafts": []}).encode()))
 
     def test_text_never_reaches_the_card_as_markup(self):
         card = new.build_card(HOSTILE)

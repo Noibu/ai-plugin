@@ -1,13 +1,13 @@
-# Run modes: the test summary, the modes and the next-step table
+# Run modes: the test summary, the options question and the next-step table
 
-Read this at Stage 1b (a test has just been picked for building) and again whenever a partial mode finishes (Stage 4). It holds the four run modes, the inline test summary, the next-step table, the phrases, resuming, and "When the pick needs a connector".
+Read this at Stage 1b (a test has just been picked for building) and again whenever a partial mode finishes (Stage 4). It holds the four run modes, the inline test summary, the options question, the next-step table, the phrases, resuming, and "When the pick needs a connector".
 
-**"Implement full A/B test" means `full`, and nothing is asked at Stage 1b.** From a card or a typed request, the person gets a partial mode only by asking for it by name (section 4's phrases), at the request or before Stage 2d; the next-step table (section 5) offers the longer modes after a partial one. The options question in section 3 is asked in two places: as a prototype's confirmed question, where its answer is the mode, and when someone asks "what are my options?".
+**Every build asks what to automate.** Stage 1b shows the test summary and then the options question (section 3), whichever way the build was asked for: the draft card's "Automate the implementation" button, a typed request, or a confirmed prototype design. No request is read as `full` by default. The question is skipped only when a typed request already names a mode by one of section 4's phrases, and in an unattended run (section 4). The next-step table (section 5) offers the longer modes after a partial one.
 
 Contents:
 1. The four run modes
-2. Which buttons appear (from the environment profile)
-3. The test summary (Stage 1b) and the options question
+2. Which options appear (from the environment profile)
+3. The test summary and the options question (Stage 1b)
 4. Reading the reply and resuming
 5. The next-step table (end of a partial mode)
 
@@ -15,7 +15,7 @@ Contents:
 
 A mode is how much of the work the person asks Claude to automate before it stops and hands control back. Every mode starts the same way (Noibu draft → implementation snippet → variation code, Stage 2a–2c); they differ in what happens after the code exists.
 
-| Mode | Button label | Runs | Stops at | Creates |
+| Mode | Option label | Runs | Stops at | Creates |
 |---|---|---|---|---|
 | `full` | Launch an end-to-end test | 2 → 3 → 4 → 5 | The merge gate (user merges), then Start | Draft, branch, PR, preview, running test |
 | `pr` | Prepare a pull request | 2 (incl. 2d) | Right after the PR is open; next-step table | Draft, branch, PR |
@@ -26,30 +26,34 @@ The cards and questions speak the merchant's language, not the toolchain's. Thei
 
 Why the draft is created in every mode: the flag key and variation keys come from the draft, and the code can't be exact without them. A draft is invisible to shoppers and costs nothing, so it is the one write every mode shares. Nothing else is created until the mode says so.
 
+Why `preview` is always last: it is the smallest step, and the question reads from most automated at the top to "just show me the code" at the bottom, so the person can scan down to the amount of automation they want.
+
 The two gates hold in every mode: the user merges, and the test starts only once the code is proven live.
 
-## 2. Which buttons appear
+## 2. Which options appear
 
-For the options question and the next-step table, decide from the environment profile recorded in Stage 1 step 6; a prototype's confirmed question is asked before that step has run, and decides from the platform its connection check recorded (`references/prototype/connections.md`). Order is fixed: `full`, `pr`, `theme`, `preview`. Drop the ones that don't apply; never reorder.
+For the options question and the next-step table, decide from the environment profile recorded in Stage 1 step 6, which every entry has run by then (a confirmed prototype included). Order is fixed: `full`, `pr`, `theme`, `preview`. Drop the ones that don't apply; never reorder.
 
-| Button | Shown when | Label |
+| Option | Shown when | Label |
 |---|---|---|
 | `full` | Always | "Launch an end-to-end test" |
 | `pr` | Always | "Prepare a pull request" |
 | `theme` | The store runs on a Shopify Online Store theme (6a step 3, or `candidates.json`'s `platform`), whether or not the Shopify connector is connected | "Preview on a Shopify theme" |
 | `preview` | Always | "Just show me the code" |
 
-The two pull-request buttons appear even when no way to open a pull request was found, and the theme button appears even when the Shopify connector is off. The missing piece is handled when the person picks the button (section 4, "When the pick needs a connector"): at that moment they are told what is needed and offered the connector, which is far more useful than a card that silently lacks the option they wanted. Nothing on the card itself mentions the gap.
+The two pull-request options appear even when no way to open a pull request was found, and the theme option appears even when the Shopify connector is off. The missing piece is handled when the person picks the option (section 4, "When the pick needs a connector"): at that moment they are told what is needed and offered the connector, which is far more useful than a question that silently lacks the option they wanted. Nothing in the question itself mentions the gap.
 
 Notes:
-- Already-existing work (Stage 1 step 3): a DRAFT in Noibu is adopted in every mode; an open PR on the same idea is linked on the summary's "Open pull request" line and mentioned in the hand-off summary and the new PR's body, never on the card.
-- `full` with no preview method (6c rung 5): QA runs on production after merge, before Start, as Stage 3 already does; say so at the merge gate, not on the card.
+- Already-existing work (the entry's de-duplication and step 6d): a DRAFT in Noibu is adopted in every mode; an open PR on the same idea is linked on the summary's "Open pull request" line and mentioned in the hand-off summary and the new PR's body, never in the question.
+- `full` with no preview method (6c rung 5): QA runs on production after merge, before Start, as Stage 3 already does; say so at the merge gate, not in the question.
 
-## 3. The test summary (Stage 1b) and the options question
+## 3. The test summary and the options question (Stage 1b)
+
+Stage 1b is two parts: the test summary as plain chat text, then the options question.
 
 ### The test summary (inline text, no widget)
 
-The summary asks nothing and has no buttons, so it is ordinary structured chat text rather than a `show_widget` card: it renders at once, costs a fraction of the tokens, and keeps its links clickable. In a host where text written between tool calls is summarized rather than shown verbatim, such as Cowork, send it with `SendUserMessage`.
+The summary asks nothing and has no buttons, so it is ordinary structured chat text rather than a `show_widget` card: it renders at once, costs a fraction of the tokens, and keeps its links clickable. Send it first, on its own (in a host where text written between tool calls is summarized rather than shown verbatim, such as Cowork, send it with `SendUserMessage`), then ask the question.
 
 Every value comes from the picked test's `candidates.json` entry, the environment profile and the Noibu draft; never type a number from memory. `[...]` are placeholders; drop any line marked "only when present" that has nothing to show.
 
@@ -72,13 +76,13 @@ Every value comes from the picked test's `candidates.json` entry, the environmen
 
 The whole summary is one two-column markdown table so it scans as label and value. Its header row is the test itself: the first cell left empty and the test title in the second; the domain is the first row, labelled Store, never a generic header such as "Test setup" or "Field / Value". Keep every cell to one line (a markdown table cell can't hold a line break): Change, Why, Overlap and Fix first are one short sentence each, and a pipe inside a value is escaped as `\|`. Drop a row marked "only when present" rather than leaving it empty. Leave a blank line before the table and after it.
 
-"A/B test in Noibu" always appears and links the test's page in the Noibu console (`https://console.noibu.com/<domainId>/ab-tests/<testId>`), so the person can open the test without searching for it. "Not created yet" only when no draft exists (a typed request that skipped the Create button); Stage 2a creates it then.
+"A/B test in Noibu" always appears and links the test's page in the Noibu console (`https://console.noibu.com/<domainId>/ab-tests/<testId>`), so the person can open the test without searching for it. "Not created yet" only when no draft exists (a typed request or a confirmed prototype, with the Create button never clicked); Stage 2a creates it then.
 
-The table is the whole message: no heading above it, no intro sentence ("Here's the test you picked"), no source or date line under it ("From your add to cart rate test recommendations (Oct 27, 2026)").
+The table is the whole message: no heading above it, no intro sentence ("Here's the test you picked"), no source or date line under it ("From your add to cart rate test recommendations (Oct 27, 2026)"), and nothing between it and the question.
 
-### The options question (a prototype's confirmed question, or when the person asks "what are my options?")
+### The options question
 
-One `AskUserQuestion`, question "What would you like to automate?" (after a prototype confirm, "Design confirmed. What would you like to automate?"), with the modes section 2 allows, in its order, label and description as written here:
+One `AskUserQuestion` (single select), never a widget, asked right after the summary. Question text exactly "What would you like to automate?" (when a prototype design was confirmed on the way into this build, "Design confirmed. What would you like to automate?"), with the modes section 2 allows, in its order, label and description as written here:
 
 | Label | Description |
 |---|---|
@@ -87,7 +91,11 @@ One `AskUserQuestion`, question "What would you like to automate?" (after a prot
 | Preview on a Shopify theme | Build an unpublished copy of my live theme with the change and check it. Shoppers never see it. |
 | Just show me the code | Nothing is pushed or published, I show the code here. |
 
-Nothing is appended to a label or description (no host, branch, repo, preview method or connector note).
+Nothing is appended to a label or description (no host, branch, repo, preview method or connector note, no "(Recommended)", no line about drafting the test in Noibu). The descriptions are in the person's voice ("my code repository") because each one is what they are asking Claude to do. What a mode reuses or supersedes belongs in the hand-off summary.
+
+The answer is the tool's result in the same turn; section 4 reads it. Don't start Stage 2 before it is answered. When the person is there but the question comes back empty or dismissed, don't pick for them: send one short message listing the options and asking them to reply with one, then wait. An unattended run never asks (section 4).
+
+The same question, without the summary, is how to answer "what are my options?" at any other point of a build.
 
 ## 4. Reading the reply and resuming
 
@@ -98,9 +106,9 @@ Match the request, an option's label, a next-step table row's label, or any para
 - "preview on a Shopify theme", "theme preview", "preview theme" → `theme`
 - "just show me the code", "preview the implementation", "show me the code", "just the diff" → `preview`
 
-Then check the pick against the environment profile ("When the pick needs a connector", below) before starting Stage 2. A request with no mode named ("Implement full A/B test", "build it", "take it live") is `full`.
+Then check the pick against the environment profile ("When the pick needs a connector", below) before starting Stage 2. A request with no mode named (an "Automate the implementation" click, "implement test 2", "build it", "take it live") is never read as `full`: it gets the options question. Words inside a quoted test title don't name a mode.
 
-A reply that instead changes the test ("make it the whole card, not just the button") is an edit to `createInput` / `devNotes`: apply it, say which fields changed, and show the summary again with the new values. A reply that picks a different test goes back to Stage 1 step 5.
+A reply that instead changes the test ("make it the whole card, not just the button") is an edit to `createInput` / `devNotes`: apply it, say which fields changed, and show the summary and the question again with the new values. A reply that picks a different test goes back to Stage 1. After a prototype confirm, a reply that is a design edit or "keep editing" goes back to the prototype (`references/prototype/README.md`, "Exits").
 
 Unattended (scheduled, or no reply in this run after a reasonable wait): don't pick `full`. Take `pr` when a PR can be opened, since a PR is reviewable and reversible; otherwise `preview`. Say which was taken, and why, at the top of the run's last message.
 

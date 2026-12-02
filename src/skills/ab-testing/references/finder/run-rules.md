@@ -13,15 +13,15 @@ speculative list.
 The deliverable is a `page.json` you write (`references/output-format.md`), from which
 `scripts/build_page.py` derives `candidates.json` (the handoff, `references/handoffs/candidates.md`)
 and the findings card (`references/findings-card.md`): one `show_widget` card of
-**New opportunities** (each with "Preview test and create prototype", "Create A/B test in Noibu"
-and "Implement full A/B test"), followed by one line saying how many tests are already drafted in Noibu (their table,
+**New opportunities** (each with "Preview test and create prototype" and "Create A/B test in Noibu";
+once a test is created its card offers "Automate the implementation"), followed by one line saying how many tests are already drafted in Noibu (their table,
 `drafts-table.md`, is sent only when the person asks, and has no buttons). There is no report page: a test is seen in
 depth in its interactive prototype, built only when the person asks for it
 (`references/prototype/README.md`). The run's job is the content (data, site facts, `page.json`),
 not HTML.
 
-The finder route ends at the card. Prototypes, drafts and builds all start from its buttons; the
-finder never opens a codebase or creates anything in Noibu. Route B ("Create a specific A/B test")
+The finder route ends at the card. Prototypes and drafts start from its buttons, and a build from
+the draft card a created test gets; the finder never opens a codebase or creates anything in Noibu. Route B ("Create a specific A/B test")
 runs this finder's **narrow pass** instead (`phases.md`, "Narrow pass"), which ends by opening
 the prototype.
 
@@ -153,7 +153,7 @@ cart round trip for cart and checkout goals: `add_to_cart.js` adds one
 in-stock item and `clear_cart.js` removes it, the add shows up in the
 store's analytics, and a caveat line says so (quiet-mode rule 6). It
 never fills in a checkout field or places an order. It writes nothing
-else: drafts, prototypes and builds start only from the card's buttons. A skill that builds a test from
+else: drafts, prototypes and builds start only from the cards' buttons. A skill that builds a test from
 `candidates.json` needs the merchant's own repository and platform
 connections; the finder route does not, and it never asks for a codebase
 (the build asks for them in Stage 1 step 6, and a prototype runs its connection check, only after the person picks a test).

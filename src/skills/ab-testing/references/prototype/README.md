@@ -14,7 +14,8 @@ shows.
 **The prototype never creates, pushes or starts anything.** It never calls
 `noibu_create_ab_test`, never writes to the store or a theme, never opens a branch. Every exit
 lands on a path that already exists: the Create path (`references/findings-card.md`, "Answering a
-click") or the end-to-end build (`references/build/start.md`).
+click") or the build (`references/build/start.md`), which asks what to automate before it makes
+anything.
 
 Attended only. A scheduled or unattended run never builds a prototype; its findings card still
 shows the button for whoever opens the chat later.
@@ -43,13 +44,14 @@ walkthrough scripts, `references/site-validation.md`, "How a script returns its 
 | # | Where | Request it sends | The test comes from |
 |---|---|---|---|
 | E1 | Findings card, a new opportunity | `Preview test <rank> of <n>, "<title>", from the A/B test recommendations for <domain> and create an interactive prototype.` | `page.json` `tests[rank-1]` |
-| E1d | A typed request for a draft in the "Already drafted in Noibu" table, or a test's draft card | typed: "preview draft <id>", or any paraphrase naming the draft by id or title (a draft card for a ranked test sends E1's text plus "It's already in Noibu as A/B test <id>.") | `page.json` `drafts[]` or `tests[]` with `draftId` |
+| E1d | A typed request for a draft: one in the "Already drafted in Noibu" table, or a ranked test since created in Noibu (a draft card has no prototype button) | typed: "preview draft <id>", or any paraphrase naming the draft by id or title | `page.json` `drafts[]` or `tests[]` with `draftId` |
 | E4 | Route B, automatically, once the narrow finder pass wrote the test (`references/finder/phases.md`, "Narrow pass") | none: it is the next step of the route | `page.json` `tests[0]`, `origin: "user"` |
 
 Paraphrases count ("show me a prototype", "can I see it working first", "preview test 2").
 A click on a test whose prototype already exists in this chat reopens it (Artifact `open` on
-`prototype.json`'s URL) with no rebuild, and sends the first reply's line again (or asks the
-confirmed question when `confirmed`).
+`prototype.json`'s URL) with no rebuild, and sends the first reply's line again (when
+`confirmed`: the build's summary and options question again, unless that build is already under
+way).
 
 ## States (`prototype/<key>/state.json`)
 
@@ -63,7 +65,7 @@ of `drafts[]`. `state.json`:
 ```
 
 `idle` (no folder) → `editing` (a working copy is published) → `confirmed` (the merchant said
-they are done; the confirmed question has been asked). Any design edit after a confirm returns it to
+they are done; the build's Stage 1b follows). Any design edit after a confirm returns it to
 `editing`. `shared` (`{"firstSharedAt"}`) is a flag, not a state: the shared page is the working
 copy. Read `state.json` at the start of every turn while a prototype exists, so the loop survives
 context compaction; the spec and its history are on disk, never only in context.
@@ -164,25 +166,25 @@ no card. After a share, the first edit of the session adds one line:
 
 ## Exits
 
-Nothing here is a button. The person confirms by typing, then answers the confirmed question
-(below, under "Confirm"); its answer is the tool's result in the same turn, the chosen label or
-typed text.
+Nothing here is a button. The person confirms by typing, and a confirm starts the build
+(`references/build/start.md`), which shows the test summary and asks what to automate.
 
 | Where | Answer | Does |
 |---|---|---|
-| Typed while editing | "I'm happy with this design", or a paraphrase below | Confirm (below) |
-| Confirmed question | `Launch an end-to-end test`, `Prepare a pull request`, `Preview on a Shopify theme` or `Just show me the code` | `references/build/start.md`, with this test (and its draft when one exists) as the pick and the chosen option as the run mode (`full`, `pr`, `theme`, `preview`) |
+| Typed while editing | "I'm happy with this design", or a paraphrase below | Confirm (below), then the build |
+| While editing | A request to build this test: the draft card's "Automate the implementation", or typed "build it", "implement it", "automate it" | Confirm the design as it stands (below), then the build |
 | Typed, at any time | "share it with my team" | `share-and-feedback.md` |
-| Typed, at any time | "create the test in Noibu" (only without a draft) | `references/findings-card.md`, "Answering a click", Create, for this test; then the confirmed question again |
+| Typed, at any time | "create the test in Noibu" (only without a draft) | `references/findings-card.md`, "Answering a click", Create, for this test: it ends on the draft card, whose button starts the build |
 | Typed after a confirm | "keep editing", or a design edit | `state` back to `editing`; for "keep editing" reply exactly "Tell me what to change.", and an edit goes straight to the edit engine |
 
-Typed text in place of an option is read like any typed reply (the precedence list above). No
-answer: say nothing and wait; the paraphrases below still work later.
+A typed reply to the build's options question that is a design edit or "keep editing" is the last
+row; anything else is read as `references/run-modes.md` section 4 says.
 
 Paraphrases: "looks good", "that's the one", "I'm done", "ship it" confirm; "send it to my
-team", "share this" share; "what did they say" checks feedback; "build it", "implement it"
-implement end to end (`full`), and a run mode named by its phrase (`references/run-modes.md`,
-section 4) implements in that mode; "make it a draft", "add it to Noibu" create.
+team", "share this" share; "what did they say" checks feedback; a run mode named by its phrase
+(`references/run-modes.md`, section 4: "just open a pull request", "just show me the code")
+confirms and is that mode, so the build skips its options question; "make it a draft", "add it to
+Noibu" create.
 
 **Confirm.** `validate_spec.py confirm prototype/<key>` (writes `spec-final.json`, `state` =
 `confirmed`). Then, in `page.json`, on that test (or draft entry):
@@ -200,18 +202,20 @@ never written by hand). **Don't rebuild or republish the prototype on a confirm:
 no version and changes nothing the page shows (its summary, dev notes and history already come
 from the spec), so the page the person approved stays as published and no second artifact card
 appears in the chat. The one exception is a confirm that changed the title, hypothesis, success
-metric or targeting (above): rebuild and republish once so the page's setup table matches. Then
-the **confirmed question**: one `AskUserQuestion` (single select), never a widget. Question text
-exactly "Design confirmed. What would you like to automate?". Its options are the run modes,
-taken from `references/run-modes.md` (read it now): section 2 says which of the four this store
-gets, in which order (`Preview on a Shopify theme` only when the store runs on a Shopify Online
-Store theme, from the connection check's `platform`), and section 3's options question gives each
-label and description, word for word. Nothing else is an option: sharing, creating the draft
-alone and more editing are typed. No text before it: no sentence saying the design is
-confirmed, no version, no link (the prototype already shows them).
+metric or targeting (above): rebuild and republish once so the page's setup table matches.
+
+**Then the build.** Read `references/build/start.md` and enter it with this test (and its draft
+when one exists) as the pick, exactly as an "Automate the implementation" click does: its setup
+check runs silently (skipping what the connection check already recorded), then Stage 1b sends
+the test summary, whose Design row links the prototype and its confirmed version, and asks the
+options question, worded "Design confirmed. What would you like to automate?". Write nothing of
+your own before the summary: no sentence saying the design is confirmed, no version, no link.
+Sharing, creating the draft alone and more editing are never options of that question; they are
+typed.
 
 **A draft that already exists and whose variation name changed:** never edit it silently. With
-the confirmed question, as a second question in the same `AskUserQuestion` call, ask once: rename variation B in the Noibu draft
+the build's options question, as a second question in the same `AskUserQuestion` call (or on its
+own when that question is skipped), ask once: rename variation B in the Noibu draft
 to "<new name>" (`noibu_update_ab_test`, DRAFT only) or keep the draft as it is.
 
 ## Publishing (the working copy)
@@ -233,7 +237,8 @@ One artifact per prototype, the working copy, which is also what teammates open.
 
 A prototype in `editing` or `confirmed` counts as a run in progress (SKILL.md, "Where to start").
 "Continue" names it as "the prototype of <title>" and sends the first reply's line again (`editing`) or
-asks the confirmed question again (`confirmed`). "Start over" keeps the prototype's files and page but forgets
+picks the build up at the step it reached (`confirmed`; with no run mode picked yet, Stage 1b's
+summary and options question again). "Start over" keeps the prototype's files and page but forgets
 its state. After a compaction, re-read `state.json`, `prototype-spec.json` and this file before
 answering.
 

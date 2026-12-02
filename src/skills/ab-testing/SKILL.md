@@ -17,19 +17,20 @@ description: "Find, prototype, build and launch A/B tests on a Noibu-monitored s
 │     1. Goal question: which metric to improve
 │     2. The finder runs (30 days of Noibu data + the live site)
 │     3. The findings card, then one line saying how many drafts exist:
-│        New opportunities          [Preview test and create prototype] [Create A/B test in Noibu] [Implement full A/B test]
+│        New opportunities          [Preview test and create prototype] [Create A/B test in Noibu]
 │        Already drafted in Noibu   a table shown on request ("show the drafts"), no buttons: "preview draft <id>" or "implement draft <id>", typed
 │
 └─ B. Create a specific A/B test
       1. The merchant describes the change
       2. A narrow data check, then the prototype opens straight away
 
-Preview test and create prototype (on every test and draft) → connection check (ask once to connect what's missing) → the prototype loop (edit by typing, confirm by typing, share)
+Preview test and create prototype (a button on every new test; typed for a draft) → connection check (ask once to connect what's missing) → the prototype loop (edit by typing, confirm by typing, share)
       built from, best first: 1) your codebase (on Shopify: codebase + Shopify connection) · 2) Shopify only, when the theme isn't in git · 3) screenshots
-      confirmed by typing, then one question, "What would you like to automate?": Launch an end-to-end test · Prepare a pull request · Preview on a Shopify theme* · Just show me the code
-      * only on a Shopify Online Store theme. Sharing, creating the draft alone, more edits and feedback are asked for by typing
-Create A/B test in Noibu → the draft is created; the test's card becomes a draft card [Preview…] [Implement full A/B test]
-Implement full A/B test → create the draft if needed → open the pull request → the merchant merges → prove it's live → start the test
+      confirmed by typing → the build, below. Sharing, creating the draft alone, more edits and feedback are asked for by typing
+Create A/B test in Noibu → the draft is created; the test's card becomes a draft card [Automate the implementation]
+Automate the implementation, or a confirmed prototype → the build: setup check → the test summary → one question, "What would you like to automate?":
+      Launch an end-to-end test · Prepare a pull request · Preview on a Shopify theme* · Just show me the code      (* only on a Shopify Online Store theme)
+      → the draft (created if needed) and the variation code → as far as the answer says; a shorter answer ends on a table of next steps
 ```
 
 Two rules keep this simple:
@@ -44,7 +45,7 @@ Behind the flow, six stages and three human gates for a build:
 0. Resolve the store domain to its Noibu UUID (one call; nothing else runs before the first card)
 1. The first card, then the finder or the narrow pass, the findings card, prototypes
 
-A build (`references/build/start.md`) continues from there: detect the environment and ask setup questions only when needed (Stage 1 step 6), summarize the test (1b), draft the test in Noibu, write the variation code and open a pull request (2), preview and QA (3), hand off so **the user confirms and merges the pull request** (4), then verify the code is live and start the test (5).
+A build (`references/build/start.md`) continues from there: detect the environment and ask setup questions only when needed (Stage 1 step 6), summarize the test and ask what to automate (1b), draft the test in Noibu, write the variation code and open a pull request (2), preview and QA (3), hand off so **the user confirms and merges the pull request** (4), then verify the code is live and start the test (5).
 
 Never merge, publish to a live theme, deploy or start a test before its gate. The only writes before the merge gate are a Noibu **draft** test (on a Create click or in Stage 2a), a branch + pull request, an **unpublished / non-production** preview, and the prototype page (a private artifact). The finder writes nothing in Noibu: its cart round trip (one item added and removed) is its only side effect on the store.
 
@@ -77,11 +78,11 @@ When a run is in progress and the command arrives again, the person usually mean
 - **Option 1, "Start over (Recommended)":** "Begin again from the domain lookup and the first card. Anything in progress is dropped." Recommend "Continue" instead only when the run in progress is past Stage 2 (a draft, branch, PR or preview theme already exists) or a prototype is open, since starting over would leave those behind.
 - **Option 2, "Continue where we left off":** "Pick up at <the last gate or step reached>." Name the step in plain words ("the goal question", "the prototype of <title>", "the pull request on GitHub").
 
-**Start over** means a clean run: delete every pending or in-progress task of the earlier run (completed ones stay as the record), forget the domain UUID, the picked test, the goal, the environment profile and the run mode, close any browser tab the earlier run opened, then run Stage 0 and show the first card. A finished finder run keeps its working folder, and a prototype keeps its files and page (its state is forgotten). Nothing created in Noibu or on the git host is deleted (the de-duplication picks those up as existing work). **Continue** resumes at the last gate or step with everything kept; for a prototype, re-render the controls card (`editing`) or the confirmed card (`confirmed`).
+**Start over** means a clean run: delete every pending or in-progress task of the earlier run (completed ones stay as the record), forget the domain UUID, the picked test, the goal, the environment profile and the run mode, close any browser tab the earlier run opened, then run Stage 0 and show the first card. A finished finder run keeps its working folder, and a prototype keeps its files and page (its state is forgotten). Nothing created in Noibu or on the git host is deleted (the de-duplication picks those up as existing work). **Continue** resumes at the last gate or step with everything kept; for a prototype, as `references/prototype/README.md`, "Re-invocation and compaction", says.
 
 No answer: send one short message asking them to reply "start over" or "continue", and wait.
 
-This question is for a bare re-invocation only. An "Implement …" request ("When a button wakes this chat") is a decision, not a restart.
+This question is for a bare re-invocation only. A request to build a named test, such as an "Automate the implementation" click ("When a button wakes this chat"), is a decision, not a restart.
 
 ## The task list (the progress bar the user watches)
 
@@ -108,7 +109,7 @@ Each part's rules are stated once, in its own files. Read a file when its part s
 |---|---|---|
 | **The finder**: readiness, two batches of Noibu queries, a scripted read of the live site, synthesis, the drafts already in Noibu, then `page.json` → `candidates.json` and the findings card | Stage 1 step 2 lists the files | Route A; route B runs its narrow pass |
 | **The prototype**: the deep view of one test | `references/prototype/README.md`, which names the other `references/prototype/` files | A "Preview test and create prototype" click, route B once its test is written, and every turn while a prototype is open |
-| **The build**: environment check, draft, code, pull request, QA, merge gate, start | `references/build/start.md`, which names the stage files | "Implement full A/B test", clicked or typed |
+| **The build**: environment check, what to automate, draft, code, pull request, QA, merge gate, start | `references/build/start.md`, which names the stage files | An "Automate the implementation" click, a typed request to build a test, or a prototype design just confirmed |
 | **Platform restrictions and blast radius**: what the merchant can change on each platform, and the rules that keep a variation from touching anything beyond the tested element | `references/platform-restrictions.md` | Wherever a test is proposed, described or built |
 | **Scheduling** a recurring finder run | `references/scheduling.md` | The person asks for a cadence, or a scheduled run fires |
 | **The hand-off file** `candidates.json` | `references/handoffs/candidates.md` | Only by whoever consumes the file; never during a run |
@@ -119,12 +120,12 @@ Every card button posts its text into the chat as the person's own message (`sen
 
 | The request | What to do |
 |---|---|
-| `Preview test <rank> of <n>, "<title>", … and create an interactive prototype.` (optionally "It's already in Noibu as A/B test <id>.") | `references/prototype/README.md`, entry E1 (E1d with the draft sentence) |
+| `Preview test <rank> of <n>, "<title>", … and create an interactive prototype.` | `references/prototype/README.md`, entry E1 |
 | Typed: "show the drafts", or any paraphrase asking what is already drafted | `references/findings-card.md`, "Showing the drafts": the contents of `drafts-table.md`, verbatim, and nothing else |
 | Typed: "preview draft <id>", or any paraphrase naming a draft by id or title | `references/prototype/README.md`, entry E1d |
 | `Create test <rank> of <n>, "<title>", in Noibu from the A/B test recommendations for <domain>.` | `references/findings-card.md`, "Answering a click", Create: de-duplicate, create the draft from `createInput` unchanged, record `draftId`/`flagKey` in `page.json`, rebuild, show that test's draft card |
-| `/ab-testing-v2 Implement …`, or typed "implement test 2", "build the free shipping draft", "take draft 987 live" | `references/build/start.md`. The person already chose, so never ask them to choose again. A second click on a test whose build is under way gets one line pointing at the build already running. |
-| Typed requests while a prototype is open, such as "I'm happy with this design", "share it with my team", "send me the file" or "check the feedback", and the answer to the confirmed question | `references/prototype/README.md`, "Exits" |
+| `/ab-testing-v2 Automate test <rank> of <n>, "<title>", … It's already in Noibu as A/B test <id>.` (the draft card's button), or typed "implement test 2", "build the free shipping draft", "take draft 987 live" | `references/build/start.md`. The person already chose the test, so never ask them to choose it again; what the request doesn't say is how much to automate, so the build's Stage 1b asks that. A second click on a test whose build is under way gets one line pointing at the build already running. |
+| Typed requests while a prototype is open, such as "I'm happy with this design", "share it with my team", "send me the file" or "check the feedback" | `references/prototype/README.md`, "Exits" |
 | Any other typed message while a prototype is `editing` | `references/prototype/README.md`, "The loop" (precedence list) |
 
 ## Stage 0: Resolve the store domain
@@ -145,7 +146,7 @@ One `AskUserQuestion` (single select), shown in every run except when the reques
 | 2 | Create a specific A/B test | "Describe the change you want to test and I'll build a prototype of it." When the request already describes a change, add "(Recommended)" to the label and quote the change. |
 
 - **Question text:** "What would you like to do for <domain>?" Nothing else.
-- **Skip the card** when the request decides it: "what should we A/B test", "find test ideas", "ideas to lift add to cart" → route A (pass the goal through, step 2); "create a test that …", "test a sticky add to cart on mobile", "I want to try …" with a described change → route B with the change in hand; an "Implement …" request → `references/build/start.md`.
+- **Skip the card** when the request decides it: "what should we A/B test", "find test ideas", "ideas to lift add to cart" → route A (pass the goal through, step 2); "create a test that …", "test a sticky add to cart on mobile", "I want to try …" with a described change → route B with the change in hand; a request to build a named test ("Automate test 2 …", "implement test 2") → `references/build/start.md`.
 - No setup questions here; they wait for a build.
 - No answer: one short message listing the two options and asking for one, then wait.
 
@@ -165,7 +166,7 @@ In one message, `Read` the four files in `references/finder/` (`run-rules.md`, `
 
 2. Check the described change against `references/platform-restrictions.md`, using the domain's `siteType` from Stage 0; a change that fails gets that file's answer for this route, and the route continues with the version the user picks.
 3. `Read` the finder files as step 2 lists them and run the finder's **narrow pass** (`references/finder/phases.md`, "Narrow pass"): the data for that page and metric, the live read of that page, the drafts check. It writes one test (`origin: "user"`) to `page.json` and `candidates.json`. No findings card, no ranking. If the change matches an existing draft, say so in one line and continue with that draft (prototype entry E1d).
-4. Open the prototype straight away (`references/prototype/README.md`, entry E4). The merchant leaves it through the confirmed question (which run mode to build in) like any other prototype.
+4. Open the prototype straight away (`references/prototype/README.md`, entry E4). The merchant leaves it by confirming the design, which starts the build and its question of what to automate, like any other prototype.
 
 Without a browser, the narrow pass still runs on data, and the prototype is composed from the code or an outline of the page (README.md, prep step 3). Whatever the person describes, the prototype is built: changes the library doesn't cover are drawn as `custom` components (`references/prototype/components.md`).
 
@@ -181,7 +182,7 @@ Without a browser, the narrow pass still runs on data, and the prototype is comp
 - **`console.noibu.com` is opened only in Claude in Chrome**, never in the built-in browser (it has no Noibu session there, and signing in on the user's behalf is off limits). If Claude in Chrome isn't connected, prefer the `noibu_*` tools; where only the console has the data (Stage 2b's Implementation panel), ask the user to connect Claude in Chrome or paste the content, and wait.
 - Be explicit about what was verified and what wasn't (not tested on a real iOS device; QA ran on production because no preview existed; B was forced by class, not by a real assignment; the prototype was built from screenshots).
 - **No line after a card.** After every `show_widget` call (a draft card), output nothing, then wait; the findings card alone is followed by its fixed closing text (`references/findings-card.md`). The card's buttons already say what to do, and a typed reply is still accepted. A draft card links the draft itself ("Draft <id>").
-- **Every card is rendered once, from its file, and nothing follows it.** The findings card, the drafts table and draft cards come only from `build_page.py` output (`Read` the file, pass it verbatim). Never hand-write or edit card HTML, never render the same card twice in a turn, and never send a second, corrected copy with a note about the first: if a card is wrong, rebuild its file, render it once, and say nothing about it. Around the prototype's confirmed question, no text at all (no "Your design is confirmed at version 3…", no link).
+- **Every card is rendered once, from its file, and nothing follows it.** The findings card, the drafts table and draft cards come only from `build_page.py` output (`Read` the file, pass it verbatim). Never hand-write or edit card HTML, never render the same card twice in a turn, and never send a second, corrected copy with a note about the first: if a card is wrong, rebuild its file, render it once, and say nothing about it. After a prototype confirm, the chat carries only the build's Stage 1b summary and its question (no "Your design is confirmed at version 3…", no link of your own).
 - **Widgets only where something is asked.** A summary that asks nothing (the Stage 1b test summary, the Stage 4 hand-off) is plain structured chat text with real links.
-- **Pick-one-thing questions are never widgets.** The finder's goal question and its pages follow-up are label-only `AskUserQuestion` calls from `references/choice-cards.md`, like the first card, the setup question, the `Your code` question, the connector question and the prototype's confirmed question. Nothing on the find route calls `show_widget` or `mcp__visualize__read_me` before the findings card.
+- **Pick-one-thing questions are never widgets.** The finder's goal question and its pages follow-up are label-only `AskUserQuestion` calls from `references/choice-cards.md`, like the first card, the setup question, the `Your code` question, the connector question and the build's "What would you like to automate?" question. Nothing on the find route calls `show_widget` or `mcp__visualize__read_me` before the findings card.
 - **Don't narrate.** No "I'm now checking…", no summaries between tool calls, no description of what a card, a page or the task list already shows. The chat carries only the cards, the questions the person must answer, a blocker, the prototype's fixed replies (`references/prototype/README.md`), the Stage 1b summary, the merge gate or next-step table, Stage 4's hand-off, and the one-line "what you'll see" message before each page of visible QA. While the finder runs, its own quiet-mode rules (`references/finder/run-rules.md`) apply.

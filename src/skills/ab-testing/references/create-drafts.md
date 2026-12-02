@@ -1,8 +1,9 @@
 # Creating the Noibu draft
 
 A draft is created in two places only, both because the person asked: a "Create A/B test in
-Noibu" click or pick (on the findings card or in a prototype's confirmed question; `references/findings-card.md`,
-"Answering a click") and Stage 2a of a build ("Implement full A/B test"). The finder itself never
+Noibu" click on the findings card, or the same request typed (`references/findings-card.md`,
+"Answering a click"), and Stage 2a of a build that was asked for before a draft existed (a typed
+"implement test 2", or a confirmed prototype design). The finder itself never
 creates one. A draft serves no traffic and stays fully editable; starting it is Stage 5 (or the
 console), after the variation code is live.
 

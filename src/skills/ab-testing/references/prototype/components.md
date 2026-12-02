@@ -1,8 +1,8 @@
 # Components: how any test becomes a working prototype
 
 **Every test gets a prototype.** Every ranked test, every draft, and anything the person
-describes on route B: the "Preview test and create prototype" button is always on the card,
-and route B always opens a prototype. The skill never answers "this one can't be prototyped".
+describes on route B: the "Preview test and create prototype" button is on every new test's
+card, a draft is previewed by typing ("preview draft <id>"), and route B always opens a prototype. The skill never answers "this one can't be prototyped".
 What changes from test to test is only *how* the variation is drawn.
 
 Pick the first design from this table, top to bottom; the first row that fits wins:
