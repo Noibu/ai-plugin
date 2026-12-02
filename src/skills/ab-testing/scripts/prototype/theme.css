@@ -1,5 +1,5 @@
 /* Noibu console theme for the prototype page (spec section 7). Tokens read from
-   console.noibu.com on 2026-11-19; the full list is assets/brand/noibu-tokens.json.
+   console.noibu.com on 2026-11-19.
    Shared by build_prototype.py. The phone keeps the store's own look: nothing here
    styles the inside of .phone. No gradients, no dark hero, no marketing fonts. */
 :root {
@@ -15,9 +15,6 @@ html,body { margin:0; }
 body { background:#fff; color:var(--ink); font:450 14px/1.5 var(--sans); -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums; }
 a { color:var(--primary); }
 .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
-.topbar { border-bottom:1px solid var(--line); background:#fff; }
-.topbar .wrap { display:flex; align-items:center; gap:12px; height:56px; }
-.logo { height:22px; width:auto; color:var(--ink); display:block; }
 .notice { background:var(--blue-25); border-bottom:1px solid var(--blue-100); font:450 13px var(--sans); text-align:center; padding:9px 16px; color:var(--ink); }
 .pagehead { padding:28px 0 8px; }
 .crumb { font:540 12px var(--sans); color:var(--muted); margin:0 0 10px; }
@@ -68,8 +65,6 @@ code { font:500 12px var(--mono); background:var(--surface); border:1px solid va
 .footer { border-top:1px solid var(--line); padding:24px 0 40px; font-size:12.5px; color:var(--muted); }
 .footer .wrap { display:grid; gap:6px; }
 .footer p { margin:0; max-width:92ch; }
-.footer .brandline { display:flex; align-items:center; gap:10px; margin-top:8px; }
-.footer .brandline svg { height:16px; width:auto; color:var(--ink); }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 @media (max-width:900px) {
   .try { grid-template-columns:1fr; }

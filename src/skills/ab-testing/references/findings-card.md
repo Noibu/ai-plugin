@@ -11,7 +11,7 @@ Built by `scripts/build_page.py` from `page.json`:
 - **New opportunities** — one block per ranked test under a "Test N" header: a "What to change"
   label over the title and the proposed change, a "Why this test" label over the test's `why`
   (the measured problem, with its own numbers). Buttons, in this order:
-  `Preview test and create prototype` (primary; always: every test gets a prototype) and
+  `Preview test` (primary; always: every test gets a prototype) and
   `Create A/B test in Noibu`. Building is not offered here: creating a test and building it are
   two steps in order, so the build is offered once the draft exists, on the draft card. A test
   that already has a `draftId` (created from this card) renders as its draft card instead: the
@@ -74,7 +74,7 @@ Do not render a card from memory after a compaction; re-read the file or rebuild
 Each button calls `sendPrompt(...)`, posting its text as the person's own message, so it says
 only what a person would say (no file or field names). Titles have `#` stripped.
 
-- **Preview test and create prototype** → `Preview test <rank> of <n>, "<title>", from the A/B test recommendations for <domain> and create an interactive prototype.`
+- **Preview test** → `Preview test <rank> of <n>, "<title>", from the A/B test recommendations for <domain> and create an interactive prototype.`
 - **Create A/B test in Noibu** → `Create test <rank> of <n>, "<title>", in Noibu from the A/B test recommendations for <domain>.`
 - **Automate the implementation** (draft card only) → `/ab-testing-v2 Automate test <rank> of <n>, "<title>", from the A/B test recommendations for <domain>. It's already in Noibu as A/B test <id>.` It names the test, never how much to automate: the build asks that itself.
 
@@ -88,7 +88,7 @@ has no prototype button either: a test created from this card is previewed the s
 A click is the person's decision on a card they read: act on it directly, without re-asking,
 re-ranking or re-validating.
 
-**Preview test and create prototype.** `references/prototype/README.md` (E1 or E1d).
+**Preview test.** `references/prototype/README.md` (E1 or E1d).
 
 **Create A/B test in Noibu.** Find the test by `title` (exact, then case-insensitive), then
 `rank`. Call `noibu_list_ab_tests` for the domain first: a test with that title that is RUNNING or

@@ -242,8 +242,7 @@ end the turn as `references/findings-card.md` says ("How it is built and rendere
 question of your own: the buttons are the follow-up.
 
 The finder never creates a test, a prototype or a branch. A draft is created only by a "Create
-A/B test in Noibu" click or by a build's Stage 2a; a prototype only by a "Preview test and create
-prototype" click or route B.
+A/B test in Noibu" click or by a build's Stage 2a; a prototype only by a "Preview test" click or route B.
 
 An unattended or scheduled run ends the same way: the card renders and its buttons wait for
 whoever opens the chat.

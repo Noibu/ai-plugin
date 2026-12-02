@@ -1,6 +1,6 @@
-# The interactive prototype ("Preview test and create prototype")
+# The interactive prototype ("Preview test")
 
-Read this when a "Preview test and create prototype" click arrives, when route B ("Create a
+Read this when a "Preview test" click arrives, when route B ("Create a
 specific A/B test") has its test, and on every turn while a prototype is open (`state.json`
 says `editing` or `confirmed`). It is the deep view of a test: there is no report page in this
 skill, so the prototype is where the merchant sees the change working, reads why the test exists,
@@ -8,7 +8,7 @@ adjusts the design by typing, and shares it with teammates.
 
 What it is: one hosted page in the Noibu console theme with a phone-sized (or desktop-sized) copy
 of the real page and the variation working in it (scroll, tap, switch Original / Variation), plus
-the test's summary (what, why, setup, dev notes). One line under the top bar says it is a
+the test's summary (what, why, setup, dev notes). One line at the top of the page says it is a
 prototype and nothing on it is live. Chat drives everything; the page only shows.
 
 **The prototype never creates, pushes or starts anything.** It never calls

@@ -13,7 +13,7 @@ speculative list.
 The deliverable is a `page.json` you write (`references/output-format.md`), from which
 `scripts/build_page.py` derives `candidates.json` (the handoff, `references/handoffs/candidates.md`)
 and the findings card (`references/findings-card.md`): one `show_widget` card of
-**New opportunities** (each with "Preview test and create prototype" and "Create A/B test in Noibu";
+**New opportunities** (each with "Preview test" and "Create A/B test in Noibu";
 once a test is created its card offers "Automate the implementation"), followed by one line saying how many tests are already drafted in Noibu (their table,
 `drafts-table.md`, is sent only when the person asks, and has no buttons). There is no report page: a test is seen in
 depth in its interactive prototype, built only when the person asks for it

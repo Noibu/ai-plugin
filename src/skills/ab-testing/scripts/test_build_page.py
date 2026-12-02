@@ -35,7 +35,7 @@ SIZE_LIMIT = 6500  # bytes, for the 5-test, 2-draft page below
 # --- the earlier builder, frozen. Don't edit how it draws: it is what the new card is compared
 # against. Only its button lists follow the card's. ---
 
-L_PREVIEW = "Preview test and create prototype"
+L_PREVIEW = "Preview test"
 L_CREATE = "Create A/B test in Noibu"
 L_AUTOMATE = "Automate the implementation"
 
@@ -439,7 +439,7 @@ class Buttons(unittest.TestCase):
     def test_a_new_test_offers_preview_and_create_and_nothing_else(self):
         domain = "www.northwindoutfitters.com"
         self.assertEqual(
-            [("Preview test and create prototype ↗",
+            [("Preview test ↗",
               'Preview test 1 of 2, "Sticky add to cart bar on mobile product pages", from the A/B test '
               f"recommendations for {domain} and create an interactive prototype.", True),
              ("Create A/B test in Noibu ↗",
@@ -452,7 +452,7 @@ class Buttons(unittest.TestCase):
     def test_a_drafted_test_on_the_findings_card_offers_automate_only(self):
         found = buttons(new_tree(ALREADY_DRAFTED))
         self.assertEqual(["Automate the implementation ↗", "Automate the implementation ↗",
-                          "Preview test and create prototype ↗", "Create A/B test in Noibu ↗"],
+                          "Preview test ↗", "Create A/B test in Noibu ↗"],
                          [label for label, _, _ in found])
         self.assertEqual(("Automate the implementation ↗", AUTOMATE_5120, True), found[0])
 

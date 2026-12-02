@@ -17,14 +17,14 @@ description: "Find, prototype, build and launch A/B tests on a Noibu-monitored s
 │     1. Goal question: which metric to improve
 │     2. The finder runs (30 days of Noibu data + the live site)
 │     3. The findings card, then one line saying how many drafts exist:
-│        New opportunities          [Preview test and create prototype] [Create A/B test in Noibu]
+│        New opportunities          [Preview test] [Create A/B test in Noibu]
 │        Already drafted in Noibu   a table shown on request ("show the drafts"), no buttons: "preview draft <id>" or "implement draft <id>", typed
 │
 └─ B. Create a specific A/B test
       1. The merchant describes the change
       2. A narrow data check, then the prototype opens straight away
 
-Preview test and create prototype (a button on every new test; typed for a draft) → connection check (ask once to connect what's missing) → the prototype loop (edit by typing, confirm by typing, share)
+Preview test (a button on every new test; typed for a draft) → connection check (ask once to connect what's missing) → the prototype loop (edit by typing, confirm by typing, share)
       built from, best first: 1) your codebase (on Shopify: codebase + Shopify connection) · 2) Shopify only, when the theme isn't in git · 3) screenshots
       confirmed by typing → the build, below. Sharing, creating the draft alone, more edits and feedback are asked for by typing
 Create A/B test in Noibu → the draft is created; the test's card becomes a draft card [Automate the implementation]
@@ -108,7 +108,7 @@ Each part's rules are stated once, in its own files. Read a file when its part s
 | Part | Read | When |
 |---|---|---|
 | **The finder**: readiness, two batches of Noibu queries, a scripted read of the live site, synthesis, the drafts already in Noibu, then `page.json` → `candidates.json` and the findings card | Stage 1 step 2 lists the files | Route A; route B runs its narrow pass |
-| **The prototype**: the deep view of one test | `references/prototype/README.md`, which names the other `references/prototype/` files | A "Preview test and create prototype" click, route B once its test is written, and every turn while a prototype is open |
+| **The prototype**: the deep view of one test | `references/prototype/README.md`, which names the other `references/prototype/` files | A "Preview test" click, route B once its test is written, and every turn while a prototype is open |
 | **The build**: environment check, what to automate, draft, code, pull request, QA, merge gate, start | `references/build/start.md`, which names the stage files | An "Automate the implementation" click, a typed request to build a test, or a prototype design just confirmed |
 | **Platform restrictions and blast radius**: what the merchant can change on each platform, and the rules that keep a variation from touching anything beyond the tested element | `references/platform-restrictions.md` | Wherever a test is proposed, described or built |
 | **Scheduling** a recurring finder run | `references/scheduling.md` | The person asks for a cadence, or a scheduled run fires |

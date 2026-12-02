@@ -28,8 +28,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from summary import build_summary, component_sentence  # noqa: E402
 
-SKILL_DIR = HERE.parent.parent
-LOGO_SVG = (SKILL_DIR / "assets" / "brand" / "noibu-console-logo.svg")
 SIZE_BUDGET = 3_500_000
 
 
@@ -42,21 +40,6 @@ def data_uri(p: Path) -> str | None:
         return None
     mime = "image/png" if p.suffix.lower() == ".png" else "image/jpeg"
     return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
-
-
-def logo(suffix: str, attrs: str) -> str:
-    """The console's own inline logo with unique clip/gradient ids per copy (spec section 7)."""
-    if not LOGO_SVG.exists():
-        return '<span style="font-weight:600">Noibu</span>'
-    raw = LOGO_SVG.read_text().strip()
-    raw = re.sub(r"<\?xml[^>]*>", "", raw)
-    ids = set(re.findall(r'id="([^"]+)"', raw))
-    for i, old in enumerate(sorted(ids)):
-        raw = raw.replace(f'"{old}"', f'"nb-{suffix}-{i}"').replace(f"#{old})", f"#nb-{suffix}-{i})")
-    raw = raw.replace('width="100%" ', "", 1)
-    raw = re.sub(r'class="[^"]*"', attrs, raw, count=1)
-    raw = re.sub(r'\s+xmlns:c2pa="[^"]*"', "", raw)
-    return raw
 
 
 def scope_css(css: str, scope: str) -> str:
@@ -168,9 +151,6 @@ __CODE_CSS__
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap">
-  __LOGO__
-</div></header>
 <div class="notice">This is a prototype. Nothing here is live on your store.</div>
 <div class="wrap">
   <section class="pagehead">
@@ -201,7 +181,7 @@ __CODE_CSS__
   <p id="f-caveats"></p>
   <p id="f-capture"></p>
   <p id="f-built"></p>
-  <p class="brandline">__LOGO_FOOT__<span>Prototype generated with Noibu and Claude. Approximation of the variation, not the code that will ship.</span></p>
+  <p>Prototype generated with Noibu and Claude. Approximation of the variation, not the code that will ship.</p>
 </div></footer>
 <script>
 (() => {
@@ -664,8 +644,6 @@ def build(d: Path) -> str:
         "__PHONE_CSS__": PHONE_CSS,
         "__CODE_CSS__": code_css,
         "__TRY_CLASS__": " desktop" if desk else "",
-        "__LOGO_FOOT__": logo("foot", 'aria-hidden="true"'),
-        "__LOGO__": logo("top", 'class="logo" role="img" aria-label="Noibu"'),
         "__STAGE__": stage,
         "__SUMMARY__": json.dumps(summ, ensure_ascii=False).replace("</", "<\\/"),
         "__CAPTURE__": json.dumps(cap_js).replace("</", "<\\/"),

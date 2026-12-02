@@ -13,8 +13,8 @@ Usage:
       button, Automate the implementation, which starts the build
 
 findings-card.html (references/findings-card.md) has one block per ranked test under "New
-opportunities": "What to change", "Why this test", then the buttons Preview test and create
-prototype and Create A/B test in Noibu. A test that is already a draft shows its draft block
+opportunities": "What to change", "Why this test", then the buttons Preview test and Create A/B
+test in Noibu. A test that is already a draft shows its draft block
 instead (the draft link and Automate the implementation). One muted "Also seen, outside this
 goal" line follows when `outsideGoal` has entries, and one "Notes" line for `caveats`.
 
@@ -73,7 +73,7 @@ from pathlib import Path
 
 SLASH_COMMAND = "ab-testing-v2"  # the slash command the Automate button starts the build with
 
-L_PREVIEW = "Preview test and create prototype"
+L_PREVIEW = "Preview test"
 L_CREATE = "Create A/B test in Noibu"
 L_AUTOMATE = "Automate the implementation"
 
