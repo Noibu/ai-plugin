@@ -25,7 +25,7 @@ for (const [name, vp] of [['desktop', { width: 1280, height: 900 }], ['mobile', 
   ok(!/type (it )?in (the )?chat|tell me in chat|\/Users\/|\/home\/|draft id/i.test(text), name + ': owner-only text on the page');
   ok(/This is a prototype\. Nothing here is live on your store\./.test(text), name + ': the not-live line is missing');
   ok(!(await p.$('.topbar, .logo')), name + ': the Noibu header is back; the page starts with the not-live line');
-  ok(!(await p.$('.pill, #stats, .callout, #hist-wrap')), name + ': a removed panel is back (pills, counters, feedback note or design history)');
+  ok(!(await p.$('.pill, #stats, .callout, #hist-wrap, .kpis')), name + ': a removed panel is back (pills, counters, feedback note, design history or the fact tiles under the title)');
   ok(!/About this test|What to change/i.test(text), name + ': the "About this test" or "What to change" heading is back');
   ok(/^(Why this test|Where this test came from)$/.test(await p.$eval('#why-h', (e) => e.textContent)) && (await p.$eval('#why', (e) => e.textContent.trim().length)) > 0, name + ': the why section has no heading or no text');
   const modes = await p.$$eval('.mode', (els) => els.map((e) => e.dataset.mode));

@@ -157,7 +157,6 @@ __CODE_CSS__
     <p class="crumb" id="eyebrow"></p>
     <h1 id="s-title"></h1>
     <p class="lede" id="s-lede"></p>
-    <div class="kpis" id="kpis"></div>
   </section>
   <section class="try__TRY_CLASS__" id="try">
     <div class="ctl">
@@ -196,8 +195,6 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': 
 $('#eyebrow').textContent = 'A/B test prototype · ' + S.domain;
 $('#s-title').textContent = S.title;
 $('#s-lede').textContent = S.what;
-$('#kpis').innerHTML = [['Goal', S.goal], ['Success metric', S.metric], ['Targeting', S.targeting], ['Traffic for this metric', S.traffic]]
-  .filter(([, v]) => v).map(([k, v]) => '<div class="kpi"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>').join('');
 const evi = (S.evidence || []).map((e) => '<li>' + esc(e) + '</li>').join('');
 let whyHead = 'Where this test came from', why;
 if (S.origin === 'finder') { whyHead = 'Why this test'; why = '<p>' + esc(S.why) + '</p>' + (evi ? '<ul class="evi">' + evi + '</ul>' : '') + (S.dataLine ? '<p class="muted" style="margin-top:12px">Based on ' + esc(S.dataLine) + '</p>' : ''); }

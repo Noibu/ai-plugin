@@ -3,7 +3,7 @@
 
 Turns a test (a page.json test entry, or a candidates.json test) plus the design spec and the
 prototype's context into the SUMMARY object the prototype page renders: title, what, why,
-evidence, KPI tiles, the setup table, dev notes, caveats and the builtFrom line.
+evidence, the setup table, dev notes, caveats and the builtFrom line.
 
 Also holds what is regenerated from the design on every build:
   what_from_spec(), variation_name(), dev_notes_from_spec(), setup_variations().
@@ -151,9 +151,11 @@ def build_summary(test: dict, spec: dict, capture: dict, ctx: dict) -> dict:
     variations = setup_variations(spec) if spec else setup.get("variations", "")
     rows = [["Title", setup.get("title") or test.get("title", "")],
             ["Hypothesis", setup.get("hypothesis", "")],
+            ["Goal", ctx.get("goal") or ""],
             ["Success metric", setup.get("successMetric", "")],
             ["Secondary metrics", setup.get("secondaryMetrics") or "None"],
             ["Targeting", setup.get("targeting") or "Everyone"],
+            ["Traffic for this metric", traffic],
             ["Variations", variations]]
     evidence = [e.get("claim") for e in ((test.get("handoff") or {}).get("evidence") or test.get("evidence") or []) if e.get("claim")]
     show_why = origin == "finder" or (origin == "draft" and test.get("why"))
@@ -162,10 +164,6 @@ def build_summary(test: dict, spec: dict, capture: dict, ctx: dict) -> dict:
         "domain": ctx.get("domain", ""),
         "title": test.get("title", ""),
         "what": what,
-        "goal": ctx.get("goal") or "",
-        "metric": setup.get("successMetric", ""),
-        "targeting": setup.get("targeting") or "Everyone",
-        "traffic": traffic,
         "why": test.get("why") if show_why else None,
         "evidence": evidence[:4] if show_why else [],
         "dataLine": ctx.get("dataLine") if show_why else None,

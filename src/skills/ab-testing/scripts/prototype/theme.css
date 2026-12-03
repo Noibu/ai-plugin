@@ -19,11 +19,7 @@ a { color:var(--primary); }
 .pagehead { padding:28px 0 8px; }
 .crumb { font:540 12px var(--sans); color:var(--muted); margin:0 0 10px; }
 .pagehead h1 { font:500 28px/1.2 var(--sans); letter-spacing:-.01em; margin:0 0 8px; max-width:28ch; }
-.lede { font-size:15px; line-height:1.55; color:var(--muted); max-width:66ch; margin:0 0 20px; }
-.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:28px; }
-.kpi { border:1px solid var(--line); border-radius:var(--rc); padding:12px 14px; background:#fff; }
-.kpi .k { font:540 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
-.kpi .v { font-size:14px; line-height:1.4; }
+.lede { font-size:15px; line-height:1.55; color:var(--muted); max-width:66ch; margin:0 0 28px; }
 .try { display:grid; grid-template-columns:minmax(280px,1fr) minmax(0,460px); gap:28px; align-items:start; border:1px solid var(--line); border-radius:var(--rc); overflow:hidden; margin-bottom:44px; }
 .try.desktop { grid-template-columns:1fr; }
 .ctl { padding:24px; }
