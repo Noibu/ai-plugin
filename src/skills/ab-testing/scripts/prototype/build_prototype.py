@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the interactive prototype page (spec sections 5, 7 and 8).
+"""Build the interactive prototype page.
 
 Usage:
   python build_prototype.py <prototype-dir> [<out.html>]      (default out: <prototype-dir>/index.html)

@@ -6,7 +6,7 @@ Read this when a build is asked for: an "Automate the implementation" click on a
 
 The draft card's "Automate the implementation" button sends a request that starts with this skill's slash command:
 
-> /ab-testing-v2 Automate test 2 of 3, "Quick add on collection cards", from the A/B test recommendations for www.store.com. It's already in Noibu as A/B test 1234.
+> /noibu:ab-testing Automate test 2 of 3, "Quick add on collection cards", from the A/B test recommendations for www.store.com. It's already in Noibu as A/B test 1234.
 
 The request is worded the way the person would say it; what to do with it is written here. The button exists only once a draft does, so its request always carries the "already in Noibu" sentence, and 2a adopts that draft. Typed equivalents ("implement test 2", "build the free shipping draft", "take draft 987 live") are handled the same way; without a draft, 2a creates one (or adopts one found by title). A confirmed prototype design enters here too, with its test (and its draft when one exists) as the pick (`references/prototype/README.md`, "Confirm").
 

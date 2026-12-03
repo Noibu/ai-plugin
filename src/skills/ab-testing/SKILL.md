@@ -1,16 +1,39 @@
 ---
-name: "ab-testing-v2"
+name: "ab-testing"
 description: "Find, prototype, build and launch A/B tests on a Noibu-monitored store: ranked test ideas from 30 days of Noibu data and the live site, an interactive prototype of the variation, a pull request or Shopify preview theme, automated QA, and a started test. Use for \"what should we A/B test\", CRO or experiment ideas, previewing or prototyping a test, creating a specific test, implementing a Noibu draft test, or taking a Noibu draft test live. Requires the Noibu MCP connector."
 ---
 
-# Noibu A/B test v2 (find, prototype, build, run)
+# Noibu A/B test (find, prototype, build, run)
+
+## Noibu connection check
+
+Runs before anything else in this skill.
+
+- **Check:** Noibu is connected when a tool ending in `noibu_get_domain` is available (load it with ToolSearch if tools are deferred) and the first `noibu_*` call doesn't fail on authentication. Connected → continue with the skill silently.
+- **Not connected, user present:** stop the skill and reply with:
+  - **A message, every time** (including later questions in the same chat), before the question. Two or three sentences: restate the user's question, say what you'll do once connected (time windows, comparisons, what they'll get back, from this skill's workflow), and end with "First, Noibu needs to be connected." No numbers or guesses about their store. With no question, describe what the skill does by default. This overrides "work quietly" and "no narration" rules, which apply only once connected.
+    - Example: "Good question. I'll compare checkout over the last 30 days with the 30 days before, find the step where shoppers started dropping off, and check whether errors, devices or a segment explain it. First, Noibu needs to be connected."
+  - **Then one `AskUserQuestion`:**
+    - header: "Noibu"
+    - question: "To <what they asked, in a few words>, Noibu needs to be connected. Do you have a Noibu account?" (under 120 characters)
+    - options: "I have an account" ("Sign in to Noibu to connect it, then I'll continue") and "Start a free trial" ("Create a Noibu account at noibu.com/free-trial-claude")
+  - Never send the user to Settings or mention other connectors or Noibu servers (local, staging, test).
+- **"I have an account":**
+  - Desktop, Cowork or claude.ai (`suggest_connectors` available): call `search_mcp_registry(["noibu"])`, keep only the result whose `url` is exactly `https://mcp.noibu.com/mcp`, and call `suggest_connectors` once with only its `directoryUuid` and `keywords: ["store data"]`. Then say "Click **Connect** on the Noibu card to sign in, then tell me when you're done and I'll pick up where we left off." No match or an empty card → no second card; say "Open **Connectors**, find **Noibu**, and click **Connect** to sign in. Tell me when you're done and I'll pick up where we left off." Never mention `/mcp` here.
+  - Claude Code: say "Type `/mcp`, choose **plugin:noibu:noibu**, and select **Authenticate** to open the Noibu sign-in page. Tell me when you're done and I'll pick up where we left off."
+  - When they're done, check again. Connected → resume the original request without re-asking. Still not connected → say the tools can take a new session to appear, and stop.
+- **"Start a free trial":** reply only "[Start your free Noibu trial](https://www.noibu.com/free-trial-claude). Once your account is set up, run this again and choose **I have an account**." and stop.
+- **Any other reply:** answer briefly and offer the question again.
+- **Unattended (scheduled run):** no question or card; say "Noibu isn't connected, so this run couldn't read store data. Sign in to Noibu and the next run will work." and stop.
+
+---
 
 **Works best in Cowork, linked to a computer with the Claude desktop app open and Claude in Chrome connected**: Claude's built-in browser reads the store and captures mobile pages at phone size, and Claude in Chrome captures desktop pages at full size. When one browser is missing or gets blocked, the other covers for it, and without either the run continues on Noibu data alone; see **Setup** below before anything else.
 
 ## The flow, as the merchant sees it
 
 ```
-/ab-testing-v2                     (or "/ab-testing-v2 create a test that …" → straight to B)
+/noibu:ab-testing                  (or "/noibu:ab-testing create a test that …" → straight to B)
 │
 "What would you like to do for <domain>?"
 ├─ A. Find A/B test opportunities
@@ -42,7 +65,7 @@ There is no report page. A test's full story (what, why, setup, dev notes) lives
 
 Behind the flow, six stages and three human gates for a build:
 
-0. Resolve the store domain to its Noibu UUID (one call; nothing else runs before the first card)
+0. Resolve the store domain to its Noibu UUID (one call; only the Noibu connection check runs before it, and nothing else runs before the first card)
 1. The first card, then the finder or the narrow pass, the findings card, prototypes
 
 A build (`references/build/start.md`) continues from there: detect the environment and ask setup questions only when needed (Stage 1 step 6), summarize the test and ask what to automate (1b), draft the test in Noibu, write the variation code and open a pull request (2), preview and QA (3), hand off so **the user confirms and merges the pull request** (4), then verify the code is live and start the test (5).
@@ -128,7 +151,7 @@ Every card button posts its text into the chat as the person's own message (`sen
 | Typed: "show the drafts", or any paraphrase asking what is already drafted | `references/findings-card.md`, "Showing the drafts": the contents of `drafts-table.md`, verbatim, and nothing else |
 | Typed: "preview draft <id>", or any paraphrase naming a draft by id or title | `references/prototype/README.md`, entry E1d |
 | `Create test <rank> of <n>, "<title>", in Noibu from the A/B test recommendations for <domain>.` | `references/findings-card.md`, "Answering a click", Create: de-duplicate, create the draft from `createInput` unchanged, record `draftId`/`flagKey` in `page.json`, rebuild, show that test's draft card |
-| `/ab-testing-v2 Automate test <rank> of <n>, "<title>", … It's already in Noibu as A/B test <id>.` (the draft card's button), or typed "implement test 2", "build the free shipping draft", "take draft 987 live" | `references/build/start.md`. The person already chose the test, so never ask them to choose it again; what the request doesn't say is how much to automate, so the build's Stage 1b asks that. A second click on a test whose build is under way gets one line pointing at the build already running. |
+| `/noibu:ab-testing Automate test <rank> of <n>, "<title>", … It's already in Noibu as A/B test <id>.` (the draft card's button), or typed "implement test 2", "build the free shipping draft", "take draft 987 live" | `references/build/start.md`. The person already chose the test, so never ask them to choose it again; what the request doesn't say is how much to automate, so the build's Stage 1b asks that. A second click on a test whose build is under way gets one line pointing at the build already running. |
 | Typed requests while a prototype is open, such as "I'm happy with this design", "share it with my team", "send me the file" or "check the feedback" | `references/prototype/README.md`, "Exits" |
 | Any other typed message while a prototype is `editing` | `references/prototype/README.md`, "The loop" (precedence list) |
 

@@ -71,7 +71,7 @@ from urllib.parse import quote
 from datetime import datetime, timezone
 from pathlib import Path
 
-SLASH_COMMAND = "ab-testing-v2"  # the slash command the Automate button starts the build with
+SLASH_COMMAND = "noibu:ab-testing"  # the plugin-namespaced slash command the Automate button starts the build with
 
 L_PREVIEW = "Preview test"
 L_CREATE = "Create A/B test in Noibu"

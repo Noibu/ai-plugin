@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per-block pixel check of the code-built page against the live screenshots (spec 6.3 step 3).
+"""Per-block pixel check of the code-built page against the live screenshots.
 
 Usage:
   python fidelity_diff.py <prototype-dir> [--threshold 0.04]

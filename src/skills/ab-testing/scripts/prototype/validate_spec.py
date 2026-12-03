@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The design spec's gatekeeper and version keeper (spec sections 9 and 10).
+"""The design spec's gatekeeper and version keeper.
 
 Every change to prototype-spec.json goes through this script, so a bad edit never reaches the
 page and every version is logged and restorable.

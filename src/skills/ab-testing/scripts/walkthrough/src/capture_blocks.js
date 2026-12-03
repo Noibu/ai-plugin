@@ -1,4 +1,4 @@
-// STAGE capture_blocks — the prototype's reference capture (spec 6.2, references/prototype/capture.md).
+// STAGE capture_blocks — the prototype's reference capture (references/prototype/capture.md).
 // Run on the test's surface after the dismiss_consent, settle_capture and probe_theme stages, at the
 // prototype's viewport (mobile preset in the built-in browser, or desktop in Chrome). Scrolls to the
 // top, then returns: viewport, docHeight, header {selector, top, height, sticky, cartRect, badgeRect},

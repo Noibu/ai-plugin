@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crop the scroll-and-shoot screenshots into per-block slices (spec section 6.2).
+"""Crop the scroll-and-shoot screenshots into per-block slices.
 
 Usage:
   python slice.py <prototype-dir>

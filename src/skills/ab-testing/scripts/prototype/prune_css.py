@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prune the theme's CSS to the rules the code-built page can use (spec 6.3 step 2).
+"""Prune the theme's CSS to the rules the code-built page can use.
 
 Usage:
   python prune_css.py <prototype-dir> <theme.css> [<more.css> ...]

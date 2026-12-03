@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The one renderer for a test's summary (spec section 8.4).
+"""The one renderer for a test's summary.
 
 Turns a test (a page.json test entry, or a candidates.json test) plus the design spec and the
 prototype's context into the SUMMARY object the prototype page renders: title, what, why,
 evidence, KPI tiles, the setup table, dev notes, caveats and the builtFrom line.
 
-Also holds what is regenerated from the design on every build (spec 8.3):
+Also holds what is regenerated from the design on every build:
   what_from_spec(), variation_name(), dev_notes_from_spec(), setup_variations().
 
 Never invents copy: every sentence is either a field the finder wrote, a fixed template

@@ -1,5 +1,5 @@
-// Page tests for a built prototype (spec 17.4). Needs Playwright (npm i playwright; npx playwright install chromium).
-// Usage: node test_prototype.mjs <prototype-dir>/index.html
+// Page tests for a built prototype. Needs Playwright (npm i playwright; npx playwright install chromium).
+// Usage: node tests/ab-testing/test_prototype.mjs <prototype-dir>/index.html
 // Checks at 1280x900 and 390x844: no page errors, no horizontal overflow, the version switch works,
 // each sticky bar shows per its trigger (at load / past the button / back at the top) and is inert
 // when hidden, the bar's button adds through the page's button, no request leaves the page after

@@ -1,4 +1,4 @@
-// STAGE probe_theme — is this tab showing the live theme? (spec 6.1, SKILL.md section 13 fix 2)
+// STAGE probe_theme — is this tab showing the live theme? (references/finder/browser.md)
 // The built-in browser's profile is shared across sessions, so it can still carry a Shopify
 // preview theme from an earlier run; anything read there describes an unpublished draft.
 // Run after the first navigation of a site read or a prototype capture. Returns

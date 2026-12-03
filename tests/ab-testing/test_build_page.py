@@ -14,7 +14,7 @@ The frozen copy carries the card's current buttons (Preview and Create on a new 
 the implementation on a draft block), so the comparison is about how the card is drawn. Which
 buttons there are and what they send is pinned separately, in Buttons.
 
-Run:  python3 scripts/test_build_page.py
+Run from the repository root:  python3 tests/ab-testing/test_build_page.py
 """
 import html
 import json
@@ -26,7 +26,7 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "skills" / "ab-testing" / "scripts"))
 import build_page as new  # noqa: E402
 
 SIZE_LIMIT = 6500  # bytes, for the 5-test, 2-draft page below
@@ -69,12 +69,12 @@ def create_prompt(page: dict, rank: int, n: int, title: str) -> str:
 
 
 def automate_prompt(page: dict, rank: int, n: int, title: str, draft_id) -> str:
-    return (f'/ab-testing-v2 Automate test {rank} of {n}, "{_label(title)}", from the A/B test '
+    return (f'/noibu:ab-testing Automate test {rank} of {n}, "{_label(title)}", from the A/B test '
             f"recommendations for {page['domain']}. It's already in Noibu as A/B test {draft_id}.")
 
 
 def draft_automate_prompt(page: dict, d: dict) -> str:
-    return (f'/ab-testing-v2 Automate the drafted test "{_label(d["title"])}" for {page["domain"]}. '
+    return (f'/noibu:ab-testing Automate the drafted test "{_label(d["title"])}" for {page["domain"]}. '
             f"It's already in Noibu as A/B test {d['draftId']}.")
 
 
@@ -428,7 +428,7 @@ class SameCard(unittest.TestCase):
         self.assertIn("Keep Add to cart in view on mobile product pages", json.dumps(tree))
 
 
-AUTOMATE_5120 = ('/ab-testing-v2 Automate test 1 of 3, "Sticky add to cart", from the A/B test recommendations '
+AUTOMATE_5120 = ('/noibu:ab-testing Automate test 1 of 3, "Sticky add to cart", from the A/B test recommendations '
                  "for www.northwindoutfitters.com. It's already in Noibu as A/B test 5120.")
 
 

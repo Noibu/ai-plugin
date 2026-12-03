@@ -76,7 +76,7 @@ only what a person would say (no file or field names). Titles have `#` stripped.
 
 - **Preview test** → `Preview test <rank> of <n>, "<title>", from the A/B test recommendations for <domain> and create an interactive prototype.`
 - **Create A/B test in Noibu** → `Create test <rank> of <n>, "<title>", in Noibu from the A/B test recommendations for <domain>.`
-- **Automate the implementation** (draft card only) → `/ab-testing-v2 Automate test <rank> of <n>, "<title>", from the A/B test recommendations for <domain>. It's already in Noibu as A/B test <id>.` It names the test, never how much to automate: the build asks that itself.
+- **Automate the implementation** (draft card only) → `/noibu:ab-testing Automate test <rank> of <n>, "<title>", from the A/B test recommendations for <domain>. It's already in Noibu as A/B test <id>.` It names the test, never how much to automate: the build asks that itself.
 
 A draft in the table has no button. The person types "preview draft <id>" or "implement draft
 <id>", or any paraphrase naming the draft by id or title: the first is
