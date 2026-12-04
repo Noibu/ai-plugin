@@ -1,10 +1,9 @@
 # `candidates.json`: the handoff from the finder half to the build half
 
-Written by `scripts/build_page.py` in Phase 5, next to the per-test
-reports, and published with each of them as a supporting file (for
-people who download a report's files; the skill never reads it back
-from there), never mentioned in chat. It
-carries the same tests the reports show, in the shape the build half (drafting the
+Written by `scripts/build_page.py` on every build, next to `page.json` in the run's working
+folder (the only place the skill reads it from), never published and never mentioned in chat.
+Derived, never hand-written: change `page.json` and rebuild. It carries the same tests the
+findings card shows, plus the drafts and any confirmed prototype design, in the shape the build half (drafting the
 code, QA, and building and starting one test)
 needs to act without re-running the analysis or re-reading the
 site: the evidence with its numbers, the surfaces, the selectors and block
@@ -13,7 +12,7 @@ line and the overlap notes.
 
 It is **derived, never authored**: the build script merges `page.json`
 (each test's `title`, `why`, `setup`, `createInput`, `metricVolume`,
-`overlap`, `fixFirst`, previews, plus the optional `handoff` and `run`
+`overlap`, `fixFirst`, `draftId`, `prototypeUrl`, `design`, plus the optional `handoff` and `run`
 blocks `references/output-format.md` describes) with `walkthrough.json`
 (the site read's script JSONs, keyed by script name, plus `meta`; see
 `references/site-validation.md`, "The record"). A test inherits the
@@ -39,7 +38,7 @@ gallery. The finder itself never reads this file during a run.
   "generatedAt": "2026-10-03T14:20:00Z",
   "domain": "www.example-store.ca",
   "domainId": "00000000-0000-4000-8000-000000000000",
-  "pageUrls": {"1": "https://claude.ai/artifact/…"},   // one entry per published report, keyed by rank; added by the republish after each publish (output-format.md, step 4)
+  "route": "find",   // "find" (route A) or "requested" (route B)
   "goal": "Increase add to cart rate",
   "successMetricLabel": "Add to cart rate",
   "dataLine": "Noibu, Sep 3 to Oct 3, 2026 (30 days, about 483,000 sessions, 78% on mobile)",
@@ -62,6 +61,8 @@ gallery. The finder itself never reads this file during a run.
     {
       "rank": 1,
       "title": "Quick add on collection cards",
+      "origin": "finder", "draftId": null, "flagKey": null,
+      "prototypeUrl": null,
       "surface": "/collections/plush and every other collection page",
       "surfaceTemplate": "collection",
       "what": "...", "why": "...",
@@ -76,7 +77,11 @@ gallery. The finder itself never reads this file during a run.
         {"name": "Add to cart button on cards", "isControl": false, "trafficSplit": 50,
          "devNotes": "Collection grid: add an Add to cart control ...",
          "selectors": {"productCard": {"selector": "div.product-summary", "block": "div.results-grid__item", "column": "div.results-grid"}, "cardPrice": {"selector": "div.product-summary__prices"}},
-         "preview": {"before": "previews/test-1/b/before.jpg", "after": "previews/test-1/b/after.jpg", "viewport": "desktop"}}
+         "design": {"confirmed": true, "confirmedAt": "2026-11-19T18:00:00Z", "origin": "finder", "specVersion": 4,
+                    "prototypeUrl": "https://claude.ai/artifact/…", "builtFrom": "screenshots",
+                    "spec": [{"key": "B", "name": "…", "implementation": "new", "components": [ … ]}],
+                    "editLog": [{"v": 2, "utterance": "show it from the first screen", "summary": "…"}],
+                    "codeRefs": []}}
       ],
       "setup": {"title": "...", "hypothesis": "...", "successMetric": "Add to cart rate (about 5.8%)", "secondaryMetrics": "...", "targeting": "Everyone (skip this section)", "variations": "..."},
       "createInput": {"title": "...", "hypothesis": "...", "successMetric": {"metric": "ADD_TO_CART_RATE"}, "variations": [{"name": "Original", "isControl": true, "trafficSplit": 50}, {"name": "Add to cart button on cards", "isControl": false, "trafficSplit": 50}]},
@@ -85,14 +90,17 @@ gallery. The finder itself never reads this file during a run.
       "fixFirst": "Mobile CLS on /collections/plush is 0.31 at p75 ..."
     }
   ],
+  "drafts": [{"draftId": "987", "flagKey": "free-ship-msg", "title": "…", "what": "…", "why": null,
+              "successMetric": "Add to cart rate", "surface": "/products/*", "matchedCandidate": null,
+              "prototypeUrl": null, "design": null}],
   "outsideGoal": ["one line", "one line"],
-  "killed": [{"idea": "Shipping reassurance beside the PDP buy box", "reason": "already present: the PDP shows a Free shipping block above the buy box; caught by the preview's before shot"}]
+  "killed": [{"idea": "Shipping reassurance beside the PDP buy box", "reason": "already present: the PDP shows a Free shipping block above the buy box; caught by the site read"}]
 }
 ```
 
 ## Field rules
 
-- `tests[].createInput` is byte-identical to the report's `createInput` for
+- `tests[].createInput` is byte-identical to `page.json`'s `createInput` for
   the same test, so the build half can create the draft without
   re-mapping. `consoleFollowUps` lists what the create API cannot set
   (location targeting for a market, a country condition).
@@ -119,9 +127,13 @@ gallery. The finder itself never reads this file during a run.
   `readiness.splitCheckout` is present only on a store whose checkout runs
   on another Noibu domain and names that domain; such a run ships no
   checkout-metric or checkout-page test.
-- `browser` says which browser did the site read (`built-in`, `chrome` or `none`); `previewBrowsers` says which took the desktop and the mobile previews (by default `chrome` for desktop and `built-in` for mobile); `preview.viewport` is `mobile` when the pair was shot at phone size (375×812) in the built-in browser, otherwise `desktop`.
-- Paths under `previews/` are relative to the published page, the same
-  as in `page.json`.
+- `browser` says which browser did the site read (`built-in`, `chrome` or `none`); `theme` is `probe_theme.js`'s result (a contaminated read is also a caveat).
+- `variations[1].design` is present only after a prototype was confirmed (copied from `page.json`
+  `tests[].design` by the build script). Stage 2c reads `references/build/prototype-to-code.md`
+  when `design.confirmed` is true.
+- `drafts[]` are Noibu DRAFT tests for this goal with no implementation; a build picks one by
+  `draftId` and 2a adopts it.
+- `origin` is `finder` (route A) or `user` (route B, which never carries a `why`).
 - Keys the run did not supply are absent rather than `null`, except
   `overlap` and `fixFirst`, which are explicit nulls so a reader can tell
   "checked, nothing" from "not checked".

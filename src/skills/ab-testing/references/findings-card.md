@@ -1,187 +1,131 @@
-# The chat cards: the findings card and the implement card
+# The findings card, the drafts table and the draft card
 
-Each test's hosted report is its full record (previews, evidence, setup,
-dev notes). The person reading the chat should not have a report pushed
-open on them the moment the finder finishes, and should not need to go
-there to act either. The `show_widget` cards cover that:
+The findings card is the end of the finder route and the merchant's main screen: every new
+opportunity, each with the buttons that act on it. The drafts already in Noibu get one line
+under it, and a table in chat text only when the person asks. There is no report page; the depth is one click away in the prototype.
 
-- **The findings card** is the first and only thing in the chat once the
-  finder is done: one short block per test under a small "Test 1",
-  "Test 2" header (a small "What to change" label over the test's title and
-  one sentence on the proposed change, a small "Why this test" label over the
-  test's `why` sentence, so the card itself shows the data behind the idea,
-  and two buttons: **Learn why and preview variation**, which puts that test's own report in
-  the side panel, and **Create A/B test in Noibu**), the way the
-  tech-diagnosis skill's findings card offers next steps. No report is
-  published during the run (publishing opens it, with no way around
-  that), so a test's "Learn why and preview variation" button is also what publishes its
-  report; the run itself never publishes or opens one, and no link is
-  pasted in chat. Nothing else from a report is repeated on the card: the
-  full evidence, targeting, metric, volume and overlap are one click
-  away on the report, and repeating them made the chat a second copy of
-  it.
-- **The implement card** appears only after a "Create A/B test in Noibu"
-  click has produced a draft: the draft's id and flag key, the reminder
-  that its code must be live before it starts, and one button,
-  **Automate the implementation**, which starts the build. Creating a
-  test and building it are two steps in order, not alternatives, so the
-  build is offered once the draft exists rather than as a third button
-  on the findings card, where it would read as an alternative to
-  creating the draft. ("Learn why and preview variation" sits beside "Create" there because
-  reading and creating are not in sequence: either can come first.)
+## What it shows
 
-Each report is still published with its own create button, and
-`candidates.json` is still the handoff.
+Built by `scripts/build_page.py` from `page.json`:
 
-## How it is built
+- **New opportunities** — one block per ranked test under a "Test N" header: a "What to change"
+  label over the title and the proposed change, a "Why this test" label over the test's `why`
+  (the measured problem, with its own numbers). Buttons, in this order:
+  `Preview test` (primary; always: every test gets a prototype) and
+  `Create A/B test in Noibu`. Building is not offered here: creating a test and building it are
+  two steps in order, so the build is offered once the draft exists, on the draft card. A test
+  that already has a `draftId` (created from this card) renders as its draft card instead: the
+  draft link and one button, `Automate the implementation`.
+- Two muted lines at the end of the card, each only when it has content: "Also seen, outside
+  this goal: …" (`outsideGoal`) and "Notes: …" (the `caveats`).
+- **Already drafted in Noibu** — not on the card. `drafts-table.md`, written only when
+  `page.json` `drafts[]` has entries (the finder fills it: `references/finder/phases.md`, Phase 3
+  step 10), is a markdown table with one row per draft: "Draft <id>" linking the test in the
+  console, its title and what the variation changes, its why when a candidate matched it. Under
+  it, one line saying how to ask for a draft. It has no buttons: the person types. The table is
+  not shown with the card; see "Showing the drafts" below.
 
-`scripts/build_page.py` writes `findings-card.html` next to the reports
-on every build, from the same `page.json` (each test's `title`, `what`
-and `why`), so the card and the reports never disagree and nothing is
-retyped. The implement card is written on demand, after a draft exists,
-by the same script:
+Nothing else from a test is repeated on the card: targeting, volume, setup and dev notes live on
+its prototype page and in the Stage 1b summary.
 
-    python <skill-dir>/scripts/build_page.py page.json implement <rank> <draft id> <flag key> <created|existing>
+## How it is built and rendered
 
-which writes `implement-card-<rank>.html` next to `page.json` (`created`
-when this click made the draft, `existing` when it was already a draft).
-The run never hand-writes any card's HTML: it `Read`s each file and
-passes the content verbatim as `widget_code`.
+`python <skill-dir>/scripts/build_page.py page.json` writes `findings-card.html`,
+`drafts-table.md` (with drafts) and `candidates.json`, and prints which, followed by the exact
+text that ends the turn. Rebuild after every
+`page.json` change. The run never hand-writes a card: it
+`Read`s the file and passes it verbatim as `widget_code`. `findings-card.html` holds the card's
+data plus a script that draws it, so it must be passed whole and unedited.
 
-None of the cards needs a report's URL: no report is published yet when
-they render. The buttons name the domain and the test, and the run answers
-a click from this run's `candidates.json` in the working folder (the
-request itself never names the file), naming the report by link once it
-has been published and its `pageUrls` entry is known. Rebuilding after a publish adds that link to
-later renders, nothing else.
-
-## When and how to render it
-
-In the message that ends the finder run: `mcp__visualize__read_me` once (module `interactive`,
-silently, unless it was already called in this chat), then one
-`mcp__visualize__show_widget` call: `title: "ab_test_findings"`, loading
-messages such as `["Ranking the tests...", "Laying out the cards..."]`,
-`widget_code` = the content of `findings-card.html`. This is the first
-thing the person sees after the finder finishes.
-
-Both tools were loaded by Block 1's `ToolSearch`; if either is missing
-from the tool list, skip the card silently and, in that one case, publish
-every report in rank order per `references/output-format.md`, step 3, and
-say in one line that the reports are open in the side panel (the card was
-the only way to ask for them, so without it the person would have no way
-to see a report).
-
-No text before the card. After it, end the turn with exactly this line
-and nothing else (quiet-mode rule 6):
+In the message that ends the finder: `mcp__visualize__read_me` once (module `interactive`,
+silently, unless already called in this chat), then `mcp__visualize__show_widget` with
+`title: "ab_test_findings"`, loading messages such as `["Ranking the tests...", "Laying out the cards..."]`.
+No text before it in that message (the run's one opening line was said when it started); after it, exactly the text the build printed under "after the card, send
+exactly:". Without drafts that is:
 
 > Pick a test on the card above when you're ready.
 
-Do not render a card from memory after a context compaction; re-read
-its HTML file, or rebuild it from `page.json` first.
+With drafts, a second line follows it, saying how many there are and how to ask for them:
+
+> 3 tests are already drafted in Noibu. Say "show the drafts" to see them.
+
+Nothing about a draft beyond that line: no title, no id, no table.
+
+That text ends the turn: no summary, no caveats, no other words (caveats go into `page.json`
+`caveats` before the card is built). If a host message later says the response had no visible
+output, reply with that same text and nothing else.
+
+### Showing the drafts
+
+When the person asks for the drafts ("show the drafts", "which tests are drafted?", "what's
+already in Noibu?", or any paraphrase), `Read` `drafts-table.md` and send its contents verbatim
+as the whole reply: no words added, none changed, no row left out. Don't read the file before
+then. A request that names a draft outright ("preview draft 402") is acted on without showing
+the table first.
+
+With drafts but no new opportunities the build writes no `findings-card.html` and prints "no
+card": call neither widget tool, and the turn's text is the table file's contents alone, since
+the drafts are all there is to show.
+
+Do not render a card from memory after a compaction; re-read the file or rebuild it.
 
 ## What the buttons send
 
-Each button calls `sendPrompt(...)`, which posts its text to this chat as
-if the person typed it. The texts are fixed by the build script. Because
-the text shows up in the chat as the person's own message, it says only
-what a person would say: the test, the domain and the report. It never
-carries the skill's internals (file names such as `candidates.json`,
-field names such as `createInput`, "draft only", "adopt it", "skip the
-card"); those rules live here and in SKILL.md, where the run reads them
-when the click arrives.
+Each button calls `sendPrompt(...)`, posting its text as the person's own message, so it says
+only what a person would say (no file or field names). Titles have `#` stripped.
 
-- **Learn why and preview variation** →
-  `Open the report for test <rank> of <n>, "<setup title>", from the A/B
-  test recommendations for <domain> (<report url>) in the side panel.`
-- **Create A/B test in Noibu** →
-  `Create test <rank> of <n>, "<setup title>", in Noibu from the A/B test
-  recommendations for <domain> (<report url>).`
-- **Automate the implementation** (implement card) →
-  `/noibu:ab-testing Automate test <rank> of <n>, "<setup title>", from
-  the A/B test recommendations for <domain> (<report url>). It's already
-  in Noibu as A/B test <draft id>.`
+- **Preview test** → `Preview test <rank> of <n>, "<title>", from the A/B test recommendations for <domain> and create an interactive prototype.`
+- **Create A/B test in Noibu** → `Create test <rank> of <n>, "<title>", in Noibu from the A/B test recommendations for <domain>.`
+- **Automate the implementation** (draft card only) → `/noibu:ab-testing Automate test <rank> of <n>, "<title>", from the A/B test recommendations for <domain>. It's already in Noibu as A/B test <id>.` It names the test, never how much to automate: the build asks that itself.
 
-The `(<report url>)` clause appears only once that test's report has been
-published and its `pageUrls` entry added (output-format.md, step 4).
-
-The build request has the shape SKILL.md's "already picked" entry
-expects. Titles have `#` stripped (a `#` in a request can
-read as an issue reference or a URL fragment downstream).
+A draft in the table has no button. The person types "preview draft <id>" or "implement draft
+<id>", or any paraphrase naming the draft by id or title: the first is
+`references/prototype/README.md` entry E1d, the second `references/build/start.md`. A draft card
+has no prototype button either: a test created from this card is previewed the same way, by typing.
 
 ## Answering a click
 
-A click arrives as the next user turn. It is the person's explicit
-decision, made on a card they read, so act on it directly, without
-re-asking, re-ranking or re-validating:
+A click is the person's decision on a card they read: act on it directly, without re-asking,
+re-ranking or re-validating.
 
-**Learn why and preview variation.** Find the test by rank (the request names "test <rank>
-of <n>"). If that test's report is already published in this chat (its
-rank has an entry in `page.json`'s `pageUrls`, or an earlier publish of
-its file returned a URL), call the Artifact tool with `action: "open"` on
-that URL. Otherwise publish that test's report file now per
-`references/output-format.md`, step 3: the publish itself opens the
-report in the side panel, so do not also call `open`. Then add the
-returned URL to `pageUrls` under that rank, rebuild, and republish that
-one file once (step 4); other tests' reports are not published by this
-click. Then end the turn with no text: the report in the side panel is
-the answer. Only when the publish or `open` call failed, say in one line
-what failed. No summary of the test, no second card. A click when that
-report is already showing is answered the same way.
+**Preview test.** `references/prototype/README.md` (E1 or E1d).
 
-**Create (draft).** Find the test in this run's `candidates.json` by
-`title` (exact, then case-insensitive), falling back to `rank`. Call
-`noibu_list_ab_tests` for the domain first: a test with that title that
-is RUNNING or STOPPED means stop and say so; a DRAFT means it already
-exists, so answer with its id and key instead of creating a second one.
-Otherwise call `noibu_create_ab_test` with the test's `createInput`
-exactly as the file has it, plus `domainId`, `rationale` ("Viewer
-clicked Create A/B test on the findings card for \"<title>\""),
-`skill` and `skillStep: "create-test"`. Check every metric code in
-`createInput` against the tool's current schema enums first; a code the
-schema no longer accepts is a reason to stop and say which, never to
-substitute. Then write the implement card (`build_page.py page.json
-implement <rank> <draft id> <flag key> created`, or `existing` when the
-list call found the draft already there), `Read` it and render it with
-`show_widget` (title `ab_test_implement`, loading message `["Draft
-created..."]`). The card carries the link to the test in the Noibu
-console itself: "Draft <id>" at the start of its text is a link (`https://console.noibu.com/<domainId>/ab-tests/<draft id>`;
-the script also prints it after writing the card). Output nothing after
-the card, no "Created in Noibu: …" line: the card already carries the
-id, the flag key, the reminder and the link. If the create call fails,
-say what failed in one line and render no card. This is the one case in which this session creates a test: a
-click is a request, and the rule that the run itself never creates one
-still holds.
+**Create A/B test in Noibu.** Find the test by `title` (exact, then case-insensitive), then
+`rank`. Call `noibu_list_ab_tests` for the domain first: a test with that title that is RUNNING or
+STOPPED → stop and say so in one line; a DRAFT → it already exists, use its id and key. Otherwise
+check every metric code in `createInput` against the tool's current schema enums (a code the
+schema no longer accepts is a reason to stop and say which, never to substitute), then call
+`noibu_create_ab_test` with `createInput` exactly as `page.json` has it (with the confirmed
+design's variation name when a prototype was confirmed), plus `domainId`, `rationale` ("Viewer
+chose Create A/B test for \"<title>\""), `skill` and `skillStep: "create-test"`. Then:
 
-**Automate the implementation.** Invoke the named skill with the
-request's text, exactly as "When a button wakes this chat" in SKILL.md
-says; Stage 2a adopts the named draft instead of creating a second one.
-The card is an offer, not a gate: the person can leave it, and a typed
-"build test 2" later does the same thing.
-The working copy of `candidates.json` is next to the report files in this
-run's working directory; that copy is the only source (publishing a report
-is not a prerequisite, and a published report's supporting file is never
-fetched). A build request that reaches a chat without that working folder
-is answered as SKILL.md's "already picked" entry says: one line, then the
-choose-a-test card.
+1. record `draftId` and `flagKey` on that test in `page.json` and rebuild (`build_page.py page.json`);
+2. `build_page.py page.json draft <rank> <draft id> <flag key> <created|existing>`, `Read`
+   `draft-card-<rank>.html`, `show_widget` with title `ab_test_draft`, loading message
+   `["Draft created..."]`. The card links the draft in the console and offers one button,
+   `Automate the implementation`. Nothing after it.
 
-A second click on the same test while a build is under way gets one line
-pointing at the build already running, not a second build. A second
-Create click on a test already drafted shows its implement card again
-(`existing`).
+A Create typed while a prototype is open ends on the same draft card. If the create call fails,
+say what failed in one line and show no card. This is the only place outside Stage 2a where this
+skill creates a test, and only because the person asked.
+
+**Automate the implementation.** `references/build/start.md`: the setup check, the test summary,
+then the question of what to automate. The card is an offer, not a gate: the person can leave it,
+and a typed "implement test 2" later does the same thing.
+
+A second Create on a test already drafted shows its draft card again (`existing`). A second
+Automate while a build is under way gets one line pointing at the build already running.
 
 ## Without `show_widget`
 
-If the tools are absent or the call fails, there is no fallback findings
-card and no `AskUserQuestion` for it: each report's button creates the
-draft and a typed request builds a test. Do not describe the tests in prose to make up for the missing
-cards.
+No findings-card fallback in prose: describe nothing, and say in one line that the cards can't be
+shown here; then one `AskUserQuestion`, "Which test would you like to work on?", with up to four
+test titles (new first, then drafts), and after the pick one `AskUserQuestion` with that test's
+button labels as options (a draft: the draft card's fallback, below).
 
-The implement card does have a fallback, because without it the offer
-to build would be lost: give the draft id and
-flag key in one sentence, with the console link as above, and ask with one `AskUserQuestion`, "Automate
-the implementation of “<title>”?", options "Automate the implementation
-(Recommended)" ("I'll write the variation code with Noibu's snippet,
-then you choose what to automate: just the code, a pull request, or an
-end-to-end test.") and "Not now" ("Keep the draft; build it yourself or
-come back to it later."). The first is the same build request; "Not
-now" ends the turn with no text.
+The draft card has one button, so its fallback is a yes-or-no: give the draft's console link and
+flag key in one sentence, then one `AskUserQuestion`, "Automate the implementation of
+“<title>”?", with the options "Automate the implementation" ("I'll check your setup, then ask
+what to automate: an end-to-end test, a pull request, or just the code.") and "Not now" ("Keep
+the draft and come back to it later."). The first is the same build request; "Not now" ends the
+turn with no text.

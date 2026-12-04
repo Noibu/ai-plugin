@@ -72,6 +72,7 @@ and `enabledPlugins: { "noibu@noibu-plugins": true }`.
 - **Plugin overview:** the answer to "what can the Noibu plugin do?" lives in `querying-noibu-data/SKILL.md`.
 - **Routing:** skill descriptions include everyday phrasings ("how's my site doing", "why are sales down") so broad questions reach a skill.
 - **Duplicate tools:** users who also added the standalone Noibu connector should disconnect it.
+- **Tests:** `tests/ab-testing/` holds the checks for the `ab-testing` skill's scripts, outside `src/` so they don't ship. Run `python3 tests/ab-testing/test_build_page.py` (needs Node) after changing `scripts/build_page.py`, and `node tests/ab-testing/test_prototype.mjs <prototype-dir>/index.html` (needs Playwright) after changing the prototype page.
 
 ## Documentation
 

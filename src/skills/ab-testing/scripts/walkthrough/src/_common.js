@@ -126,10 +126,12 @@ const cartDrawer = () => {
   return cands.find((el) => !/menu|search|newsletter|filter|country|geo/i.test(el.id + ' ' + el.className) && /cart|bag|basket|checkout/i.test(txt(el, 600)) && panel(el)) || null;
 };
 // Output layer. The browser tool cuts any result over 1,000 chars and blocks results that look like
-// query strings (key=value&key=value) or base64. So: strip query strings, replace '&', shrink to
-// MAX chars by trimming the longest arrays/strings, stash on window.__nw, and return chunk 1 of
-// 900. The batch reads chunks 2-4 with: (window.__nw||'').slice(900,1800) etc.
-const emit = (out, max = 3600) => {
+// query strings (key=value&key=value) or base64. nwPack strips query strings, replaces '&' and
+// shrinks to MAX chars by trimming the longest arrays/strings. nwSend stashes the string on
+// window.__nw and returns chunk 1 of 900; the batch reads the rest with
+// (window.__nw||'').slice(900,1800) etc. A single script calls emit (both steps); a per-page
+// bundle packs each stage on its own and sends one combined object (build.py).
+const nwPack = (out, max = 3600) => {
   const clip = (v) => typeof v === 'string' ? v.replace(/\?(?=[\w-]+=)[^"\s]*/g, '').replace(/&/g, '+').replace(/[A-Za-z0-9+/]{60,}/g, (m) => m.slice(0, 50) + '…').slice(0, 200) : v;
   const walk = (v) => Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : clip(v);
   const o = walk(out);
@@ -143,7 +145,11 @@ const emit = (out, max = 3600) => {
     s = JSON.stringify(o);
   }
   if (s.length > max) s = s.slice(0, max - 12) + '…[capped]';
+  return s;
+};
+const nwSend = (s) => {
   window.__nw = s;
   const n = Math.ceil(s.length / 900);
   return (n > 1 ? '[chunk 1/' + n + '] ' : '') + s.slice(0, 900);
 };
+const emit = (out, max = 3600) => nwSend(nwPack(out, max));

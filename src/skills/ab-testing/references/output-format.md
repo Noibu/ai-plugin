@@ -1,73 +1,24 @@
-# Output format: the "Recommended test" reports
+# Output format: `page.json`, `candidates.json` and the findings card
 
-The deliverable is ONE hosted report per recommended test, all built from
-a single `page.json` you write and each published with the Artifact tool.
-Do NOT render the recommendations, or any test from them, in the
-conversation. The chat gets only the findings card (quiet-mode rule 6).
+The finder's deliverable is data plus one card: a `page.json` you write, from which
+`scripts/build_page.py` derives `candidates.json` (the handoff) and `findings-card.html` (the
+in-chat card, `references/findings-card.md`). There is no report page: a test is seen in depth in
+its interactive prototype (`references/prototype/README.md`), whose summary is rendered from the
+same `page.json` fields by `scripts/prototype/summary.py`, so the card, the prototype and the
+build never disagree. Do NOT render the recommendations in the conversation beyond the card
+(quiet-mode rule 6).
 
-A report's job: let a busy merchant read what the test is, see why the
-data supports it, look at the variation next to the current site, and
-create the test in Noibu with one click, all without leaving the report.
-Every report opens with the run's intro (title, goal, data and capture
-lines, the previews note) and then carries its one test in this order:
-what to change → why → before and after → the setup as Noibu will
-receive it → dev notes → the "Create A/B test in Noibu" button
-(`references/create-drafts.md`). The run-level "Outside your goal" list
-and the footer caveats close every report, since they apply to all the
-tests. A report has no implementation button: building a test happens in
-this chat, from the implement card's "Automate the implementation" button
-(shown once a draft exists) or a typed request
-(`references/findings-card.md`).
+## How it is built
 
-## How the reports are built
-
-1. Write `page.json` in the working directory (fields below), next to the
-   `walkthrough.json` the preview message wrote.
-2. `python <skill-dir>/scripts/build_page.py page.json <domain-short>`
-   writes one report per test next to `page.json`
-   (`<domain-short>-test-1.html`, `<domain-short>-test-2.html`, ...),
-   `candidates.json` (the handoff, derived from `page.json` +
-   `walkthrough.json`; never hand-written) and `findings-card.html` (the
-   in-chat findings card); the card's HTML is never hand-written.
-3. Do not publish yet. The Artifact tool opens a page in the side panel as
-   soon as it publishes, so a report goes up only when the person clicks
-   that test's "Learn why and preview variation" button on the findings card (or, in an
-   unattended run where no one can click, at the end of the run, every
-   report in rank order). To publish a report, use the Artifact tool on
-   that test's file: `icon: "flask"`, a one-sentence `description` naming
-   the test, `files` mapping that test's `previews/…` images (its
-   `before` and `after` paths, when it has them) plus `candidates.json`,
-   and
-   `capabilities: {"mcp": {"servers": [{"server": "<connector display name>", "tools": ["noibu_create_ab_test", "noibu_list_ab_tests"]}]}}`.
-   The connector display name is the `<connector>` segment of this
-   session's `mcp__<connector>__noibu_*` tool names (usually `noibu`).
-   `mcp` powers "Create A/B test in Noibu". Declare nothing else: the
-   report sends nothing back to the chat. Each report is its own
-   artifact with its own URL; publish each one from its own file path, so
-   a second test's publish never overwrites the first.
-4. After that publish, take the report's URL from the result, add it to
-   `page.json` under `pageUrls` keyed by the test's rank (`{"2": "<url>"}`),
-   rebuild, and republish the same file (same path, so the URL and
-   supporting files are kept; the report is already open, so nothing new
-   opens). The URL goes into that test's findings-card buttons and
-   `candidates.json` so a create or build request names the report the
-   person is looking at; the skill never loads tests back from that link
-   (tests are scoped to this chat's working folder). Rebuilding rewrites
-   every report file, which is harmless: unpublished ones are only files,
-   and a published one changes only if it is republished. Never paste a
-   URL in chat.
-5. At the end of the finder run, render the findings card (`Read`
-   `findings-card.html`, pass it verbatim to `show_widget`), with no text
-   around it (`references/findings-card.md`). The card is built from the
-   first build and needs no `pageUrls`: it is one short block per test
-   under a "Test N" header (a "What to change" label over the title and change, a "Why this test" label over the `why` sentence) with two buttons, "Learn why and preview variation", which
-   publishes that test's report and so opens it in the side panel, and
-   "Create A/B test in Noibu".
-
-The build script owns the HTML, the styling, and the button runtime, so
-every run produces the same reports; do not hand-write a report or edit
-the generated HTML. If something in the reports needs to change for every
-run, change the script.
+1. Write `page.json` in the working directory (fields below), next to the `walkthrough.json` the
+   site read wrote.
+2. `python <skill-dir>/scripts/build_page.py page.json` writes `candidates.json`,
+   `findings-card.html` and, with drafts, `drafts-table.md`. Never hand-write any of them, and never edit `candidates.json` (it is
+   rewritten on every build).
+3. Render the findings card and end on the text the build printed (`references/findings-card.md`).
+4. Later writes go into `page.json`, followed by a rebuild: a test's `draftId`/`flagKey` after a
+   Create click, `prototypeUrl` after a prototype's first publish, `design` (and the regenerated
+   `what`, `variationName`, `devNotes`, `setup.variations`) on a prototype confirm.
 
 ## page.json fields
 
@@ -76,14 +27,15 @@ Top level:
 | Field | Content |
 | --- | --- |
 | `domain`, `domainId` | the resolved domain name and UUID |
-| `pageUrls` | each published report's claude.ai URL, keyed by the test's rank as a string (`{"1": "...", "3": "..."}`); absent on the first build, a key added for each republish (step 4 above) |
+| `route` | `"find"` (route A) or `"requested"` (route B's narrow pass) |
 | `server` | the connector display name (see above) |
 | `goal` | the goal as the user chose it ("Increase add to cart rate"), or "All goals" |
 | `successMetricLabel` | the goal's metric label, or omit for "All goals" |
-| `dataLine` | "Noibu, <window> (<N> days, about <sessions> sessions, <mobile share>)", plus one clause when it applies: the market the reports are written for, "checkout is tracked on <sibling domain>", or, on a split-checkout store, "checkout runs on <sibling host>; checkout goals are off for split-domain stores for now" |
+| `dataLine` | "Noibu, <window> (<N> days, about <sessions> sessions, <mobile share>)", plus one clause when it applies: the market the tests are written for, "checkout is tracked on <sibling domain>", or, on a split-checkout store, "checkout runs on <sibling host>; checkout goals are off for split-domain stores for now" |
 | `captureLine` | "Live-site check <date>, read in <built-in browser|Chrome><, desktop previews in <Chrome|the built-in browser>><, mobile previews at phone size in the built-in browser><, <country> storefront (<currency>)>" (each preview clause only when at least one pair was shot at that size) |
-| `caveats` | footer lines, each only when it applies: the localized-storefront or multi-market note (which market the reports are written for, and that per-market targeting is set in the console), "mobile layout was not previewed" (when any test is mobile-only or rests on mobile evidence and it has no mobile-size pair: the run used Chrome, which captures desktop only, or the mobile shot failed), the baseline note, the thin-traffic note, the instrumentation note (cart or checkout events not recorded, or the payment step not fully tracked), the blank-country exclusion, the third-party testing tool on the page, and the run notes quiet-mode rule 6 lists (which browser read the site or that none did, the cart add-and-remove, a tab left open on a variation, the "All goals" default, missing business context); nothing else. No line about how many tests made the cut: killed candidates, dropped tests and why fewer than three remain go in `run.killed` only |
-| `tests` | the ranked tests, 3 to 6 (2 if only 2 survived; record the removed ones in `run.killed`, never in a footer line) |
+| `caveats` | short notes shown on the findings card's "Notes" line and in every prototype page's footer, each only when it applies: the localized-storefront or multi-market note (which market the tests are written for, and that per-market targeting is set in the console), "mobile layout was not read at phone size" (when any test is mobile-only or rests on mobile evidence and no built-in browser read the page at phone size), the baseline note, the thin-traffic note, the instrumentation note (cart or checkout events not recorded, or the payment step not fully tracked), the blank-country exclusion, the third-party testing tool on the page, and the run notes quiet-mode rule 6 lists (which browser read the site or that none did, the cart add-and-remove, a tab left open on a variation, the "All goals" default, missing business context); nothing else. No line about how many tests made the cut: killed candidates, dropped tests and why fewer than three remain go in `run.killed` only |
+| `tests` | the ranked tests, 3 to 6 (2 if only 2 survived; record the removed ones in `run.killed`, never in a caveat) |
+| `drafts` | the domain's DRAFT tests in Noibu that fit the goal and have no implementation yet (Phase 3 step 10): `[{draftId, flagKey, title, what, why, successMetric, surface, matchedCandidate, prototypeUrl, design}]`; `why` only when a candidate matched (its `why`), else `null` |
 | `outsideGoal` | at most 2 one-line candidates that survived validation but act on another metric; omit for "All goals" runs |
 | `run` | not rendered; carried into `candidates.json`: `window` ({start, end, days, sessions, mobileShare}), `readiness` ({receivingData, funnelInstrumented, paymentStepTracked, businessContext, thinTraffic, splitCheckout?: {checkoutDomain, checkoutDomainId}}), `market` ({multiMarket, written_for}), `browser` (the site-read browser: `"built-in"`, `"chrome"` or `"none"`), `previewBrowsers` ({desktop, mobile}, each `"built-in"`, `"chrome"` or `"none"`: which browser took that size's previews), `siblings`, `companyId`, `platform`, `testingTools`, `existingTests`, `killed` ([{idea, reason}] for every candidate validation removed) |
 
@@ -95,17 +47,17 @@ Per test:
 | `surface` | the URL path(s) the test lives on |
 | `variationName` | B's short noun phrase ("Add to cart button on cards") |
 | `what` | one or two plain sentences: the change a shopper would notice |
-| `why` | one or two sentences: the measured problem, at most 3 numbers, plus what the live site showed; correlational evidence labeled in one clause. Also shown on the findings card under "Why this test", so it must stand alone and lead with the customer's own numbers |
-| `before`, `after` | paths under `previews/` to the captured images, or `null` when capture failed |
-| `previewNote` | when there are no images: why, in one clause, naming only a cause a tool result showed (see `references/preview.md`) |
-| `beforeAlt`, `afterAlt`, `beforeCaption`, `afterCaption` | what each image shows (optional; defaults exist) |
-| `previewViewport` | `"mobile"` when the pair was shot at the built-in browser's mobile preset (the report shows it at phone width); omit otherwise |
+| `why` | **at most two sentences and about 45 words**: the measured problem, at most 3 numbers, plus what the live site showed; correlational evidence labeled in one clause. Shown on the findings card under "Why this test", so it must stand alone and lead with the customer's own numbers. Context, caveats and nuance go in `handoff.evidence` and the hypothesis, never here |
+| `origin` | `"finder"` (route A) or `"user"` (route B) |
+| `prototypeComponent` | the component the prototype starts from: `sticky-bar`, `move-block`, `insert-block`, `replace-copy`, or `custom` for anything else (`references/prototype/components.md`). Every test gets a prototype |
+| `prototypeViewport` | `"mobile"` or `"desktop"`: where the prototype is captured (mobile when targeting or evidence is mobile) |
+| `draftId`, `flagKey`, `prototypeUrl`, `design` | written later by the run (step 4 above); absent at first |
 | `setup` | the six fields as the create screen shows them (rules below): `title`, `hypothesis`, `successMetric` (label plus baseline in parentheses), `secondaryMetrics`, `targeting`, `variations` |
 | `metricVolume` | one line: the measured weekly volume of the event the success metric counts, in this test's targeting, plus "Noibu shows the days to a verdict at setup" (battery, "Metric volume"); never a day count, sample size or lift |
 | `overlap` | one line, only when it applies: a RUNNING or DRAFT Noibu test on the same surface (title and status), or a third-party testing tool the walkthrough found on the page; else omit |
 | `devNotes` | 1 to 3 sentences per lettered variation: page, element or block, what changes; selectors welcome, code never |
 | `fixFirst` | one line, only when a verified defect sits inside the test's surface; else omit |
-| `createInput` | the exact `noibu_create_ab_test` arguments for this test, minus `domainId` and `rationale` (the report adds those): see `references/create-drafts.md` for the mapping. The report shows `setup`; the button sends `createInput`; they must say the same thing |
+| `createInput` | the exact `noibu_create_ab_test` arguments for this test, minus `domainId` and `rationale` (the create call adds those): see `references/create-drafts.md` for the mapping. The prototype shows `setup`; Create sends `createInput`; they must say the same thing |
 | `handoff` | not rendered; carried into `candidates.json`: `evidence` (the figures behind `why`, as `[{claim, numbers, source, correlational}]`, so a downstream hypothesis quotes numbers, not prose), optional `surfaceTemplate` (home, collection, product, cart, checkout; inferred from `surface` when absent, and it picks which script's selectors in `walkthrough.json` the test inherits), optional extra `selectors` (a `find` result the scripts did not record), optional `consoleFollowUps` (a country condition to add in the console) |
 
 ## Voice
@@ -240,7 +192,7 @@ Guardrails are fixed and automatic in the product: error rate, P95 LCP,
 sample ratio mismatch. They warn; they never block. Do not present ordinary
 metrics as "guardrails" and do not invent per-test guardrails. Results in
 the product are Bayesian ("chance to win", verdict banners); do not explain
-this on a report and do not fabricate expected lifts, run durations, or
+this anywhere and do not fabricate expected lifts, run durations, or
 power calculations. No confidence ratings, no sizing, no duration
 estimates: the product computes "About N days to reach a verdict" from the
 real traffic at setup. The one traffic figure a card carries is

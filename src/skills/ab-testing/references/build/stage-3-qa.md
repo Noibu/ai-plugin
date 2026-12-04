@@ -2,7 +2,7 @@
 
 Read this when a mode that includes Stage 3 starts it (`full`, `theme`, or a follow-up "QA it, then merge and start" from `pr`). Its "Showing the browser during QA" section also governs Stage 5 steps 2 and 4.
 
-"SDK file" below is `references/shared/noibu-feature-flag-sdk.md`; `platforms.md` is `references/shared/platforms.md`; "6b", "6c", "Stage 1 step N" and "Rules that apply throughout" are sections of SKILL.md.
+"SDK file" below is `references/shared/noibu-feature-flag-sdk.md`; `platforms.md` is `references/shared/platforms.md`; "6b", "6c" and "Stage 1 step N" are sections of `references/build/start.md`, which also holds "Rules for a build"; "Rules that apply throughout" is in SKILL.md.
 
 Runs in `full` mode, in `theme` mode, and after a follow-up "QA it, then merge and start" from `pr` mode. In `theme` mode there is no PR yet: `noibu:store-preview-qa` builds the preview from the branch's changed files instead of the PR, and the theme is named with the draft id as `references/shopify-connector.md` section 4 rule 1 says.
 
@@ -14,8 +14,9 @@ QA runs where the user can watch it. Follow "Showing the browser during QA" belo
 2. **Force each arm.** The product has no force-variant tool (SDK file). Use the repo's QA override if the codebase has one; otherwise render B by adding the helper's gate class in the browser, and pin real assignments with the SDK file's `setContext` method where the test state allows.
 3. **Run the checklist** in `references/qa-checklist.md` (gate closed; with the gate open, `noibu:store-preview-qa` runs it).
 4. **A/B checks:** B renders and A matches live; B's main interaction works end to end; unforced, the draft returns the control with the `reason` the SDK file gives for a draft; the assignment read returns the arm correctly on a flag that's already running.
-5. If QA finds a defect, fix it, push to the branch, refresh the preview, and re-run the affected checks. Repeat until there's no FAIL.
-6. Post the verdict table as a PR comment, naming which browser ran it and whether the user could watch. With no PR yet (`theme` mode), keep the table for the Stage 4 summary and the PR body if one is opened later. Restore the cart, remove localStorage keys you set, and reset the viewport, as step 7 of "Showing the browser during QA" says.
+5. **Parity with the confirmed prototype** (only when the test has a confirmed design): at the same viewport and scroll positions as the prototype, screenshot the built variation and compare it with the prototype's rendering of that state (open the prototype page and switch it to the variation). Walk scroll 0, 25, 50, 75 and 100% and compare the component's visibility with its trigger. Report deviations in words (color, position, copy, trigger, chat overlap). It fails only for a missing component or a wrong trigger; anything else is a note for the Stage 4 summary.
+6. If QA finds a defect, fix it, push to the branch, refresh the preview, and re-run the affected checks. Repeat until there's no FAIL.
+7. Post the verdict table as a PR comment, naming which browser ran it and whether the user could watch. With no PR yet (`theme` mode), keep the table for the Stage 4 summary and the PR body if one is opened later. Restore the cart, remove localStorage keys you set, and reset the viewport, as step 7 of "Showing the browser during QA" says.
 
 If no preview was possible, say so, go to Stage 4, and run this QA in Stage 5 step 2.
 

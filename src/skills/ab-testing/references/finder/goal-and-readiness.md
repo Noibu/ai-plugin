@@ -26,12 +26,12 @@ tool is loaded only so its schema can be read; this skill never calls it):
   yet. The skill switches it on by itself the first run a primary enum
   value contains `BOUNCE` (for example BOUNCE_RATE_ON_PAGE): that code is
   the bounce metric, used verbatim. Until then nothing about bounce rate
-  appears on the goal card, its fallback or the page. Everything it needs
+  appears in the goal question or on the page. Everything it needs
   once live is already written: the goal and its pages question below,
   the label in `references/output-format.md`, the `createInput` row in
-  `references/create-drafts.md`, the goal lens and volume rows in
-  `references/noibu-query-battery.md`, and the site reads in
-  `references/site-validation.md`. If the schema does not list it as
+  `references/create-drafts.md`, the volume row in
+  `references/noibu-query-battery.md`, and its lens, query and site reads in
+  `references/goals/bounce-rate.md`. If the schema does not list it as
   page-scoped, treat it as domain-wide: no pages question, no
   `pageUrl`/`pageGroup`.
 
@@ -40,7 +40,7 @@ and secondary metric written on the page, and every `createInput` comes
 from it and nothing else. A metric code is written exactly as the enum
 spells it. If the schema cannot be read (the tool is missing from the
 `ToolSearch` result), use the last-known catalogue in
-`references/create-drafts.md`, and put one footer line on the page saying
+`references/create-drafts.md`, and add one `caveats` line saying
 the metric list could not be confirmed against Noibu.
 
 Labels: a known code uses its label from the table in
@@ -78,25 +78,17 @@ the Success metric field:
 - "Not sure / show me everything" = "All goals": rank across every
   catalogue primary metric.
 
-Ask with the **goal card**, a `show_widget` card, in the Block 2 message
-(the widget tools were loaded in Block 1; call `mcp__visualize__read_me`
-once, module `interactive`, silently, if this chat has not called it
-yet). The card has one heading, "What do you want these tests to
-improve?", and one button per goal above, label only: no line of
-explanation under any button. Each goal's label already says what it
-measures ("Increase add to cart rate"), so a subtitle would only repeat
-it in more words, and this card sits at the top of the run where the
-person wants to pick and move on. The same card chrome is used for
-SKILL.md's pick-an-existing-test card, so the two read as one family;
-its HTML and rules are in `references/choice-cards.md` ("The goal
-card"). Include every catalogue goal: the card has no four-option limit,
-so a new metric gets its own button. "Not sure / show me everything" is
-always the last button. On a store found to be split-checkout (readiness),
-checkout goals are switched off as Block 2 describes. If `show_widget` is
-missing or the call fails, fall back to one `AskUserQuestion` with the
-same labels in the same order and no descriptions (at most four options;
-name any further goals in the question text for the user to type under
-Other).
+Ask with one `AskUserQuestion` in the Block 2 message, never a widget:
+"What do you want these tests to improve?", with the goals above as the
+options, label only. Each goal's label already says what it measures
+("Increase add to cart rate"), so a description would only repeat it in
+more words, and the question sits at the top of the run where the person
+wants to pick and move on. The tool allows four options, so the rules
+for which goals are options, what the question text adds when some are
+left off, and where "Not sure / show me everything" goes are in
+`references/choice-cards.md` ("The goal question"). On a store found to
+be split-checkout (readiness), checkout goals are switched off as Block 2
+describes.
 
 Only a page-views answer needs a second question. The other goals already
 name their success metric outright, so a "which pages?" question next to
@@ -104,22 +96,23 @@ them is noise the user has to dismiss with "not applicable", and it
 suggests the skill did not understand what they picked. So:
 
 - Answer is Increase page views: ask "Which pages?" in the readiness
-  message (it depends on the first answer) with the same card chrome
-  (`references/choice-cards.md`, "The pages card"): Product pages ·
-  Collection pages · A specific page. A "specific page" answer gets one
+  message (it depends on the first answer) with one `AskUserQuestion`
+  (`references/choice-cards.md`, "The pages question"): Product pages ·
+  Collection pages · A specific page. A URL typed in place of an option
+  is that specific page; a "specific page" answer without one gets one
   plain-text follow-up for the URL in the next message.
 - Answer is Reduce bounce rate (only offered once the bounce metric is
-  live): ask "Which pages?" the same way with the bounce pages card
-  (`references/choice-cards.md`, "The pages card"): Homepage · Product
+  live): ask "Which pages?" the same way with the bounce options
+  (`references/choice-cards.md`, "The pages question"): Homepage · Product
   pages · Collection pages · A specific page. When the bounce metric is
   not page-scoped, no second question.
-- Answer is any other goal, "not sure", or anything typed instead of a
-  click: no second question. Proceed with the goal set.
+- Answer is any other goal, "not sure", or typed text that names no
+  page-scoped goal: no second question. Proceed with the goal set.
 
-The buttons send a fixed phrase as the person's next message
-("Improve add to cart rate", "Show me everything"); match that phrase, or
-any paraphrase, to the goal. A typed reply that names a metric in the
-catalogue is that goal; one that names nothing measurable is "All goals".
+The answer comes back as the tool's result in the same turn: the chosen
+label, or the text the person typed. Match it, or any paraphrase, to the
+goal. Typed text that names a metric in the catalogue is that goal; text
+that names nothing measurable is "All goals".
 
 Skip the question when the prompt already states the goal, as long as
 that goal's metric is in the catalogue ("find tests to
@@ -132,15 +125,13 @@ run a bounce-rate test yet and offer Increase page views: Product pages);
 "more traffic to our collection pages"
 is page views: Collection, with no follow-up needed; "what should we test"
 with no metric is a reason to ask). In an unattended or scheduled run, or
-if neither `show_widget` nor the question tool is available, default to
-"All goals", say so in a footer line on the page, and carry on.
+if the question tool is not available, default to
+"All goals", say so in a `caveats` line, and carry on.
 
-The goal then shapes three things: which battery results are decisive
-(the "Goal lens" table in `references/noibu-query-battery.md`; a new
-catalogue metric with no row there has no lens, so its candidates are
-ranked on evidence that acts on it directly and its traffic line says the
-volume is shown at setup), which
-conditional site stops to plan for (`references/site-validation.md`), and
+The goal then shapes three things: which battery results are decisive,
+which site surfaces are read (both in the goal's own file under
+`references/goals/`; a new catalogue metric with no file there has no
+lens, as `references/noibu-query-battery.md` "Goal lens" says), and
 the inclusion rule in Phase 3 that every shipped test uses the goal's
 metric. A checkout-completes goal on a domain whose completion counters
 are zero (Batch 1 check #4) cannot be measured; say so in a `caveats` line
@@ -173,20 +164,47 @@ In one message: `noibu_get_domain` (or `noibu_list_domains`; skipped
 when SKILL.md's Stage 0 already resolved the domain, whose UUID is
 reused), the
 browser availability check from "The browser" (`Claude_Browser__tabs_context`,
-plus `list_connected_browsers` always, since Chrome takes the desktop
-previews; with no built-in browser tools, `tabs_context_mcp` with
-`createIfEmpty: true` straight away), `TaskCreate` for the three tasks ("Analyze 30 days of Noibu data" →
-"Check the live store" → "Prepare your ranked test ideas"), and the goal card built from the
-metric catalogue (`show_widget`; unless the prompt already gave a goal in
-the catalogue). After the `show_widget` call, output nothing and wait for
-the click. The readiness message (the next one) also opens the run's
+plus `list_connected_browsers` always, since Chrome takes desktop
+captures; with no built-in browser tools, `tabs_context_mcp` with
+`createIfEmpty: true` straight away), and the goal question built from the
+metric catalogue (`AskUserQuestion`; unless the prompt already gave a goal in
+the catalogue). Its answer is that call's result, so the run carries on
+in the same turn. The readiness message (the next one) also opens the run's
 tab: for the built-in browser, `request_access` for the store origin
 (scope `"site"`) and then `preview_start` with the store URL; for Chrome
 picked as the fallback, the `claude-in-chrome` skill and
-`tabs_context_mcp` with `createIfEmpty: true`. Once the goal is known, `Read` the walkthrough scripts it
-needs plus `dismiss_consent.js` for the previews (the list is in
-`references/site-validation.md`) in the readiness message, together with
-the "Which pages?" follow-up when the answer was Increase page views.
+`tabs_context_mcp` with `createIfEmpty: true`. Once the goal is known, `Read` the goal files and walkthrough scripts it
+needs, and no others (the list is `references/site-validation.md`,
+"Which files each goal reads"), in the readiness message, together with
+the "Which pages?" question when the answer was Increase page views (or a
+page-scoped Reduce bounce rate).
+
+**The opening line and the tasks.** The first message sent once the goal
+is known (and its pages, when the goal asks "Which pages?") starts with
+this line, word for word, and nothing else in chat:
+
+> This may take a while. I'll analyze your Noibu data, check the ideas against your live store, then show you the ranked tests.
+
+With no browser, the line is "This may take a while. I'll analyze your
+Noibu data, then show you the ranked tests." It is said once per run and
+names no duration.
+
+That same message creates the run's tasks with `TaskCreate`, beside its
+other calls, in this order (SKILL.md, "The task list"):
+
+1. "Analyze 30 days of Noibu data". If readiness widens the window,
+   rename it to match ("Analyze 90 days of Noibu data").
+2. "Read your homepage and store policies" (the site read's Batch A).
+3. One task per Batch B call the goal's file names, worded for the page:
+   "Read your collection page", "Read your product page", "Walk through
+   your cart" (a goal whose cart path stops at the cart) or "Walk through
+   your cart and the start of checkout" (one that reads the checkout
+   entry), "Read <the page>" for a specific-page goal.
+4. "Prepare your ranked test ideas".
+
+With no browser, tasks 2 and 3 are not created. `references/finder/phases.md`
+(Phase 1) says when each one moves. When readiness stops the run, delete
+the tasks in the message that says so.
 
 Then, in the next message, the four readiness reads, all parallel, all
 small (the exact calls are the "Readiness" section of
@@ -204,15 +222,15 @@ them together and decide before anything else runs:
 - **Every session at funnel depth null (no add-to-cart or checkout
   events in the window):** add to cart rate and checkout conversion rate
   cannot be measured here. For a page-views goal or "All goals", continue
-  with page-view metrics only and say so in a footer line. For an
+  with page-view metrics only and say so in a `caveats` line. For an
   add-to-cart or checkout goal, ask once with `AskUserQuestion` whether to
   switch to page-view goals (Product, Collection, Checkout page group, or
   a URL) or stop; if the user is not there to answer, continue with
-  page-view goals and a `caveats` line saying so. Either way the reports' footer carries
+  page-view goals and a `caveats` line saying so. Either way the caveats carry
   one line saying the cart and checkout events are not instrumented and
   that fixing that comes before any cart or checkout test.
 - **Thin traffic (under about 15,000 sessions in 30 days):** continue,
-  widen the window to 90 days, and put one footer line on the page
+  widen the window to 90 days, and add one `caveats` line
   saying traffic is thin. Every card's traffic line
   (Phase 3) does the rest; the product's days-to-verdict estimate at
   setup is the final word, so do not pre-empt it with a number.
