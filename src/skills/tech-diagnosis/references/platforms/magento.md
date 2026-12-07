@@ -31,4 +31,8 @@ Analytics, pixel, and beacon scripts — non-actionable, discard silently:
 - `demdex.net/` — Adobe Audience Manager
 
 ## HTTP errors without JS stack traces
-Any 4XX or 5XX error with no JavaScript stack trace is classified as Platform and discarded. On Magento this is typically access control (403), rate limiting (429), or missing static assets (404).
+Classify by the request URL's host:
+- **First-party** — relative URL, or host is the store's own domain (with or without `www.`, or any subdomain of it) → **Fixable, always**, whatever the path or status code. This includes platform-served paths on the store domain (e.g. storefront APIs, cart and checkout endpoints, `/cdn-cgi/*` bot-protection paths) and 403, 404, 429 and 5XX responses. Never discard a first-party request URL as Platform.
+- **Third-party host** → Telemetry (hosts listed above) → discard; known platform host that is not the store's domain → Platform → discard; any other host → Vendor.
+
+Generic HTTP errors (message/signature `HTTP Error`) and status 0 / network failures are excluded at query time.

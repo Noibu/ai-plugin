@@ -197,7 +197,7 @@ Ask for any missing delivery details (email address, Slack channel, Notion page)
 > [If auto_share] Send the full digest (with Cowork prompts) to [destination] via [channel].
 >
 > **Digest format (for auto_share):**
-> Title: `Tech scan — [domain] — [date]`. Structure: Overview block first, then findings in fixed order — fixable errors, performance issues, vendor issues. Up to 2 per category.
+> Title: `Tech scan — [domain] — [date]`. Structure: Overview block first, then findings in fixed order — fixable errors, performance issues, vendor issues. Up to 3 issue findings (fixable + vendor combined) and up to 2 performance findings.
 >
 > Each finding includes: signal type label, one-line description, occurrence/session count, then one line per completed automation showing its link (e.g. "Draft PR: [url]" · "Ticket: [url]"). For any automation that could not run (connector unavailable, fix not a code change, etc.), show instead: "Type the following in Cowork:" followed by the relevant prompt.
 >
