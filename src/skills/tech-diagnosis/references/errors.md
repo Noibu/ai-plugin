@@ -61,7 +61,7 @@ Rendered only when the operator explicitly asks or the Technical details chip is
 - **Error signature** — when available
 - **Pattern** — short prose description Noibu provides for occurrence context
 - **Stack trace** — top 3-5 frames, first-party vs third-party labeled
-- **HTTP debug data** — request headers, response headers, request payload, response body. Only when the API populates them. May contain sensitive data.
+- **HTTP debug data** — request headers, response headers, request payload, response body. Only from `httpData` in the error detail, or from payloads the operator explicitly approved fetching in the Get fix flow. Never fetch payloads just to fill this field. May contain sensitive data.
 - **Browser impact** — horizontal bar chart, % of occurrences, top 5 with long-tail indicator
 - **OS impact** — same format
 - **Browser version impact** — only when one version concentrates ≥30% of occurrences

@@ -30,7 +30,7 @@ Regardless of platform, these are always third-party and not fixable by the merc
 ### ERR_TYPE as primary classifier
 When stack trace origin is unclear:
 - **JS error types** (TypeError, ReferenceError, RangeError, etc.) — likely code-level, treat as fixable candidate
-- **HTTP error types** (any 4XX or 5XX) with no JS stack trace — infrastructure or platform, classify as Platform and discard
+- **HTTP error types** (any 4XX or 5XX) with no JS stack trace — classify by the request URL's host: relative URL or the store's own domain (or a subdomain) → **Fixable, always**, whatever the path or status code (never discard a first-party request URL as Platform); a third-party telemetry or platform host that is not the store's domain → discard; any other third-party host → Vendor
 
 ### Frames on the store's own domain
 If a frame points to the store's own domain or a CDN that clearly serves the merchant's app (e.g. Vercel deployment URLs for a known merchant project), treat as merchant code and fixable.
