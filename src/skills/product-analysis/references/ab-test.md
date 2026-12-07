@@ -27,8 +27,9 @@ Never recommend one, and say nothing about testing, when the cause is one of the
 | A tracking gap or a data quality problem (title variants, fragmented URLs) | There is nothing to test until the data is right. |
 | A conversion rate that is only low next to a different price tier | Expected, not a signal (SKILL.md, "Data quality notes"). |
 
-Two more rules:
+Three more rules:
 
+- **Only when the `ab-testing` skill is in the available skills list.** Without it, recommend no test and don't mention one.
 - **Don't judge traffic.** Whether the page has enough visits for a test is `ab-testing`'s check, not this skill's.
 - **One test action per answer.** Several page-experience causes on the same page go into the one brief.
 

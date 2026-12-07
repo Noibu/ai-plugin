@@ -102,7 +102,16 @@ Arrives as "Investigate this segment signal: …" — handle as a focused follow
 - Diagnose root cause first, then route the action:
   - UX / campaign / localization / tracking gap → one concrete owner-routed action + the check that confirms resolution.
   - Priority error or CWV → invoke `tech-diagnosis` skill inline. No slash commands or handoff text visible to the user.
+  - A cause on a page that a storefront change could plausibly fix for this segment (a landing page that doesn't match what brought the segment there, how a page works on one device, the step where this segment drops and others don't) → keep the action above, and add an A/B test as one more recommended action: read `references/ab-test.md` for how to write it and the line that closes the answer. Never for a cause that is only a priority error or performance problem, something broken, the campaign's own targeting or budget, a market the store can't serve, bot traffic, or a tracking gap.
 - **Respond in plain chat text — do not use `show_widget`.** Format: root cause in 1–2 sentences · evidence table (≤8 rows) · recommended action.
+
+---
+
+## A/B test hand-off
+
+Triggered by a "yes" to the line that closes an Investigate answer ("Want me to find A/B tests for this?"), or any later request to find tests for that signal.
+
+Read `references/ab-test.md` ("When the user says yes") and follow it: the `ab-testing` skill runs inline with the brief, and no slash command is shown.
 
 ---
 
