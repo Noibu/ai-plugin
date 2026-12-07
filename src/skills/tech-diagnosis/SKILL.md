@@ -102,6 +102,15 @@ All widgets use CDS tokens so they work in light and dark mode. Start each widge
 
 Icons are Tabler outline (`<i class="ti ti-…" aria-hidden="true">`, 14px in chips). Begin every widget with a visually hidden `<h2>` summarising it.
 
+## Cards (`show_widget`)
+
+This skill renders its cards with `mcp__visualize__show_widget`. That tool can be missing on one turn and present on the next, so whether cards work is a fact about **this turn**, never about the thread.
+
+- **Check fresh before every card.** Right before each `show_widget` call, run ToolSearch `select:mcp__visualize__show_widget,mcp__visualize__read_me`. Never reuse an earlier turn's result, and never trust an earlier message in the thread (your own included) that said cards couldn't be shown.
+- **Not found: refresh once, then fall back.** Call `RefreshMcpTools` if it is in your tool list and repeat the ToolSearch once. Still not found → use the fallback below. No further retries on this turn; the next card checks fresh again.
+- **Never narrate it.** Don't name the tool, and don't say cards or widgets were unavailable or couldn't render. The fallback is simply the output.
+- **Fallback.** Give the card's content as concise chat text, the summary and findings once each, and ask the card's question with `AskUserQuestion` using the card's button labels in the same order (four at most; name the rest in the question text). Links (View in Noibu, sources) stay as markdown links; a code change or diff goes in a fenced code block; charts become a short ranked list with counts and percentages. The one-line follow-ups in Rules don't apply to a fallback. A step below that gives its own fallback wins. In a scheduled run nobody is there to answer: skip the question and carry on as the task prompt says.
+
 ---
 
 # Proactive mode
@@ -199,7 +208,7 @@ CWV p75 (LCP, INP, CLS) across page groups, last 30 days; keep pages with any me
 
 ## Step P3: Render the report
 
-Rank all findings by score × criticality (ties by criticality). `show_widget` with `title: "tech_findings"`, loading `["Scanning for errors...", "Checking performance...", "Ranking findings..."]`.
+Rank all findings by score × criticality (ties by criticality). `show_widget` with `title: "tech_findings"`, loading `["Scanning for errors...", "Checking performance...", "Ranking findings..."]`. If cards aren't available on this turn (see Cards), give the findings as text grouped as in the widget, with each card's issue number, error message, View in Noibu link and prompt written out, and ask which to start with in one plain chat question.
 
 **Badges:** Active `c-bad` · Re-emerging `c-warn` (always for a re-emerging `closed-fixed` issue) · Improving `c-ok`, plus Verified impact `c-pro` beside the status badge only when the issue is verified (see Verified impact), and No stack trace `c-neu` only when the error has no usable frames (see No stack trace). Every issue card shows the issue number, the verbatim error message, a View in Noibu link and 7-day occurrences, under a plain-English title and description. HTTP cards (fixable and vendor) append the failing request to the error message on one line — `[Error message] at [request]`, e.g. `422 Unprocessable Entity at /cart/add` — so a developer can tell which endpoint broke without opening Noibu; JS cards show the error message alone.
 
