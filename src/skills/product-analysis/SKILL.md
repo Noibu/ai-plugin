@@ -82,6 +82,8 @@ For focused questions ("which products get the most views?", "how is the Sale co
 
 Don't load the triage-board or scheduling references for a quick answer.
 
+When the question asks why and the answer names a cause on a page, `references/ab-test.md` decides whether an A/B test is one of the recommended actions, as it does for an Investigate answer. A question that only asks for numbers never gets one.
+
 ---
 
 ## Full analysis
@@ -131,14 +133,14 @@ A triage-board **Investigate** button arrives as a chat prompt ("Investigate thi
 - **Route the what-next by cause type — decide this *after* diagnosing, never on the button click:**
   - **UX / merchandising / funnel / ops / localization** → write the action inline: one concrete, owner-routed step + the check that confirms resolution.
   - **Priority error or performance/CWV** → invoke the `tech-diagnosis` skill directly (read it via the `Read` tool using its path from the available skills list) and continue inline. Do not output a slash command or handoff text — the user should not see any `/tech-diagnosis ...` syntax.
-  - **A cause on the page that a storefront change could plausibly fix** (how visible the add to cart button is, layout, product content, merchandising, trust or shipping information, the path from cart to checkout) → keep the action above, and add an A/B test as one more recommended action: read `references/ab-test.md` for how to write it and the line that closes the answer. Never for a cause that is only a priority error or performance problem, something broken or missing on the page, stock, pricing, market or shipping availability, or a tracking gap.
+  - **A cause on the page that a storefront change could plausibly fix** (how visible the add to cart button is, layout, product content, merchandising, trust or shipping information, the path from cart to checkout) → keep the action above, and read `references/ab-test.md`: only when all four of its checks pass (the answer names the cause from evidence, the window is at least a week, the fix isn't already obvious, the store can change it on the page), add an A/B test as one more recommended action, written as that file says and closed with its line. Never for a cause that is only a priority error or performance problem, something broken or missing on the page, stock, pricing, market or shipping availability, or a tracking gap.
 - **Respond in plain chat text — do not use `show_widget`.** Format: root cause in 1–2 sentences, then a small markdown table of supporting evidence (≤8 rows), then the recommended action or tech-diagnosis output. Keep it tight; don't re-render the board.
 
 ---
 
 ## A/B test hand-off
 
-Triggered by a "yes" to the line that closes an Investigate answer ("Want me to find A/B tests for this?"), or any later request to find tests for that signal.
+Triggered by a "yes" to the offer that closes an answer ("Want me to find A/B tests for this?"), or any later request to find tests for that signal.
 
 Read `references/ab-test.md` ("When the user says yes") and follow it: the `ab-testing` skill runs inline with the brief, and no slash command is shown.
 

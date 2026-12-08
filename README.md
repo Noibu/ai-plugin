@@ -69,7 +69,7 @@ and `enabledPlugins: { "noibu@noibu-plugins": true }`.
 
 - **Packaging:** `task pack` and the release workflow zip `.claude-plugin`, `.mcp.json` and `skills`. Keep `.mcp.json` in both, or releases ship without the connector.
 - **Connection check:** every skill opens with the same **Noibu connection check** section. Edit it in every `SKILL.md` together.
-- **A/B test hand-off:** `product-analysis`, `checkout-analysis` and `segment-analysis` each carry `references/ab-test.md`, which recommends a test after Investigate and hands `ab-testing` a brief. The brief's lines are read by `ab-testing/references/finder/focus.md`. Change the four files together.
+- **A/B test hand-off:** `product-analysis`, `checkout-analysis` and `segment-analysis` each carry `references/ab-test.md`, which decides when an answer recommends a test (its four checks under "When a test helps") and hands `ab-testing` a brief. The brief's lines are read by `ab-testing/references/finder/focus.md`. Change the four files together.
 - **Plugin overview:** the answer to "what can the Noibu plugin do?" lives in `querying-noibu-data/SKILL.md`.
 - **Routing:** skill descriptions include everyday phrasings ("how's my site doing", "why are sales down") so broad questions reach a skill.
 - **Duplicate tools:** users who also added the standalone Noibu connector should disconnect it.
