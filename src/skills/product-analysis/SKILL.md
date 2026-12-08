@@ -82,6 +82,8 @@ For focused questions ("which products get the most views?", "how is the Sale co
 
 Don't load the triage-board or scheduling references for a quick answer.
 
+A question that asks why, answered with a cause on a page, takes its recommended actions as an Investigate answer does ("Investigate click"), the A/B test in `references/ab-test.md` included.
+
 ---
 
 ## Full analysis
@@ -131,7 +133,23 @@ A triage-board **Investigate** button arrives as a chat prompt ("Investigate thi
 - **Route the what-next by cause type — decide this *after* diagnosing, never on the button click:**
   - **UX / merchandising / funnel / ops / localization** → write the action inline: one concrete, owner-routed step + the check that confirms resolution.
   - **Priority error or performance/CWV** → invoke the `tech-diagnosis` skill directly (read it via the `Read` tool using its path from the available skills list) and continue inline. Do not output a slash command or handoff text — the user should not see any `/tech-diagnosis ...` syntax.
-- **Respond in plain chat text — do not use `show_widget`.** Format: root cause in 1–2 sentences, then a small markdown table of supporting evidence (≤8 rows), then the recommended action or tech-diagnosis output. Keep it tight; don't re-render the board.
+  - **A gap on one page that something on that page may explain** → the action above stays, and an A/B test is added as one more recommended action, written as `references/ab-test.md` says. This is the case when the evidence already holds all of these:
+    - the answer names something specific on the page as the likely cause (where the add to cart button sits, the page's layout or length, product content, merchandising, trust or shipping information, the path from cart to checkout), with a number that points to it
+    - the page works and the product can be bought, so no other cause the answer found accounts for the whole gap
+    - the evidence window is at least 7 days and the page's views clear the traffic threshold (`references/queries.md`, Step 4)
+    - what to change on the page is still an open question
+    - the `ab-testing` skill is in the available skills list
+
+    An action for another cause of the same signal sits beside the test.
+- **Respond in plain chat text — do not use `show_widget`.** Format: root cause in 1–2 sentences, then a small markdown table of supporting evidence (≤8 rows), then the recommended action or tech-diagnosis output. Keep it tight; don't re-render the board. The recommended actions are the last part of the answer; only an offer to do a next step follows them.
+
+---
+
+## A/B test hand-off
+
+Triggered by a "yes" to the offer that closes an answer ("Want me to find A/B tests for this?"), or any later request to find tests for that signal.
+
+Read `references/ab-test.md` ("When the user says yes") and follow it: the `ab-testing` skill runs inline with the brief, and no slash command is shown.
 
 ---
 

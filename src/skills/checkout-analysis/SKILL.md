@@ -106,6 +106,8 @@ A specific, focused question ("where do people drop off?", "what payment methods
 
 Don't load the triage-board or scheduling references for a quick answer.
 
+A question that asks why, answered with a drop pinned to the cart or a checkout step, takes its what-nexts as an Investigate answer does ("Investigate click"), the A/B test in `references/ab-test.md` included.
+
 ## Investigate click
 
 A triage-board **Investigate** button arrives as a new chat prompt ("Investigate this checkout signal: …") via `sendPrompt` — handle it as a focused follow-up, not a re-render of the board. The follow-up specs are in `references/queries.md` (Step 4).
@@ -119,8 +121,22 @@ A triage-board **Investigate** button arrives as a new chat prompt ("Investigate
     - Vendor/third-party error → `/tech-diagnosis share with vendor #[humanId] on [domain]`
     - Performance → `/tech-diagnosis fix [LCP|INP|CLS] on [page-url] for [domain]`
     - **If tech-diagnosis is NOT available, don't emit a dead `/tech-diagnosis …` command.** Handle the cause inline: name the issue (`humanId` / page), give a one-line likely root cause and a concrete next step. Don't mention or recommend installing another skill.
+  - **A drop at the cart or at one checkout step** → the what-next above stays, and an A/B test is added as one more what-next, written as `references/ab-test.md` says. This is the case when the evidence already holds all of these:
+    - the drop is at a named step (cart → checkout, or one checkout step), and the answer says which shoppers it sits in (one device, one country, or everyone)
+    - the step works for those shoppers and they can buy, so no other cause the answer found accounts for the whole drop
+    - the current window is at least 7 days and those shoppers clear the traffic threshold (`references/queries.md`, Step 4)
+    - what to change at that step is still an open question (which part of the page is behind the drop can stay unknown: `ab-testing` finds it)
+    - the `ab-testing` skill is in the available skills list
+
+    A what-next for another cause of the same signal sits beside the test.
 - **Offer to run the next step yourself when it's Noibu-answerable — this applies across every cause type above, not just performance ones.** Before handing a what-next off entirely to a human team, check whether it's something the Noibu MCP tools can actually answer right now: page-visit Core Web Vitals (LCP/INP/CLS) for the affected URL, session replay or session detail for the sessions in this bucket, a heatmap/click-map for the page, or a deeper breakdown of this same segment. When it is, end the answer with a one-line offer naming the specific action (e.g. "Want me to pull LCP/INP for the checkout page on mobile?" or "Want me to show you a few session replays from this bucket?") instead of only describing it as a task for someone else's team to go check manually. Don't offer this for what-nexts that are genuinely external (e.g. "have the payment processor check gateway logs," "ask the theme team to review the code") — only for what the Noibu toolset itself can pull. This offer is separate from (and can sit alongside) a tech-diagnosis handoff — it's for the cases where Claude can just go get the answer directly.
-- **Answer in chat with:** the *why* (the breakdown already gathered, ≤8 rows, plus any deeper root-cause finding), per cause either the inline what-next or the tech-diagnosis handoff, and — where it applies — the one-line offer to pull further Noibu data directly. Keep it tight; don't re-render the board.
+- **Answer in chat with:** the *why* (the breakdown already gathered, ≤8 rows, plus any deeper root-cause finding), per cause either the inline what-next or the tech-diagnosis handoff, and — where it applies — the one-line offer to pull further Noibu data directly. Keep it tight; don't re-render the board. The what-nexts are the last part of the answer; only an offer to do a next step follows them.
+
+## A/B test hand-off
+
+Triggered by a "yes" to the offer that closes an answer ("Want me to find A/B tests for this?"), or any later request to find tests for that signal.
+
+Read `references/ab-test.md` ("When the user says yes") and follow it: the `ab-testing` skill runs inline with the brief, and no slash command is shown.
 
 ## Full analysis
 

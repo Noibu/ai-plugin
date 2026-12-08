@@ -80,6 +80,8 @@ For focused questions ("which channel converts best?", "how does mobile compare 
 
 Don't load the triage-board or scheduling references for a quick answer.
 
+A question that asks why, answered with a segment's gap pinned to a page or a step, takes its recommended actions as an Investigate answer does ("Investigate click"), the A/B test in `references/ab-test.md` included.
+
 ---
 
 ## Full analysis
@@ -99,10 +101,26 @@ After the widget, add a single short closing line so the turn ends with visible 
 Arrives as "Investigate this segment signal: …" — handle as a focused follow-up, not a re-render of the board.
 
 - Reuse evidence already gathered; only re-query if genuinely new depth is needed.
-- Diagnose root cause first, then route the action:
+- Diagnose root cause first, then route the action. Know where in the funnel the segment falls behind its peers before naming the cause: when the funnel stage breakdown (`references/queries.md`, Step 3) hasn't run for this segment, run it.
   - UX / campaign / localization / tracking gap → one concrete owner-routed action + the check that confirms resolution.
   - Priority error or CWV → invoke `tech-diagnosis` skill inline. No slash commands or handoff text visible to the user.
-- **Respond in plain chat text — do not use `show_widget`.** Format: root cause in 1–2 sentences · evidence table (≤8 rows) · recommended action.
+  - A gap the segment shows at one page or step → the action above stays, and an A/B test is added as one more recommended action, written as `references/ab-test.md` says. This is the case when the evidence already holds all of these:
+    - the segment falls behind its peers at a named page or step (the page it lands on, a product page, the cart, the start or the end of checkout)
+    - the page works for these shoppers and the store can sell to them, so no other cause the answer found accounts for the whole gap at that step
+    - the evidence window is at least 7 days and the segment clears the traffic threshold (`references/queries.md`, Step 3)
+    - what to change on that page is still an open question (which part of the page is behind the gap can stay unknown: `ab-testing` finds it)
+    - the `ab-testing` skill is in the available skills list
+
+    A campaign, channel or market action for the same signal sits beside the test: the campaign action changes who arrives, the test changes what they find.
+- **Respond in plain chat text — do not use `show_widget`.** Format: root cause in 1–2 sentences · evidence table (≤8 rows) · recommended action. The recommended actions are the last part of the answer; only an offer to do a next step follows them.
+
+---
+
+## A/B test hand-off
+
+Triggered by a "yes" to the offer that closes an answer ("Want me to find A/B tests for this?"), or any later request to find tests for that signal.
+
+Read `references/ab-test.md` ("When the user says yes") and follow it: the `ab-testing` skill runs inline with the brief, and no slash command is shown.
 
 ---
 
