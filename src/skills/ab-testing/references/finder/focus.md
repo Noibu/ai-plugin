@@ -2,7 +2,7 @@
 
 Read this with the other finder files (SKILL.md, Stage 1 step 2), and only when the request carries a focus.
 
-A focus is the brief another Noibu skill sends once it has diagnosed a problem on one page and the person has asked for tests that address it (`product-analysis`, `checkout-analysis` or `segment-analysis`). Its first line is "Find A/B test opportunities for \<domain\>, focused on a problem found by \<skill\>." and the lines in the table below follow it.
+A focus is the brief another Noibu skill sends once it has pinned a problem to one page and the person has asked for tests that address it (`product-analysis`, `checkout-analysis` or `segment-analysis`). Its first line is "Find A/B test opportunities for \<domain\>, focused on a problem found by \<skill\>." and the lines in the table below follow it.
 
 A focused run is route A with nothing removed: the same readiness check, the same two batches, the same site read, the same bar for a test, the same findings card. The focus changes three things only: which questions are skipped, which page is read, and which tests rank first. The brief names no change to make; finding one is this run's job. A request that describes the change itself is route B, never a focus.
 
@@ -13,7 +13,7 @@ A focused run is route A with nothing removed: the same readiness check, the sam
 | **Goal** | The metric to improve, in plain words. It is the run's goal: match it to the catalogue as `goal-and-readiness.md` says ("Skip the question when the prompt already states the goal"), including that file's answer for a metric Noibu can't test. So there is no first card and no goal question. A page-views goal takes its pages from this line too ("Increase product page views" is Product pages); ask the pages question only when the line doesn't say. |
 | **Page** | The focus page: its name and URL path, or its name and page type with "no URL" when the other skill had none. Never guess a URL from a name. |
 | **Audience** | The shoppers the problem was found in: a device type, a country, a UTM source, medium or campaign, or "all shoppers". A lead for targeting, nothing more. |
-| **Problem** | The diagnosed cause, in one sentence. A hypothesis to check against this run's data and the live page, never a fact to repeat. |
+| **Problem** | One sentence: the diagnosed cause on the page, or, when the other skill could only place the drop, where it sits and what was ruled out. A hypothesis to check against this run's data and the live page, never a fact to repeat. |
 | **Evidence** | The other skill's numbers, with their date range. They say where to look. They are never cited: every number on the card comes from this run's queries, on this run's window. |
 | **Fix first** | An error or performance problem found on the same page, or "none". |
 
@@ -27,7 +27,7 @@ A missing line is skipped. A brief with no Goal line gets the most direct catalo
 
 **The site read (Batch B) and #9.** The focus page takes the place of the top page of its type. A product page is read with the script the goal's file names for the product page (`read_pdp.js`, or `pdp_cart.js` when the goal has a cart path, which then starts from this product); a collection page with `read_collection.js`. When the goal's file reads no page of that type, add the one call. Any other URL is read as `references/goals/page-views.md` reads "Viewed page: \<URL\>". #9's surfaces include the focus URL, and #10 runs for the focus path when the Audience line is a UTM condition or the brief calls the page a landing page. With no URL in the brief, the goal's usual pages are read.
 
-**Phase 1.** A candidate *addresses the focus* when its change sits on the focus page or that page's template, and its mechanism acts on the diagnosed problem. Every other candidate is carried as in any run.
+**Phase 1.** A candidate *addresses the focus* when its change sits on the focus page or that page's template, and its mechanism acts on the problem the brief describes: the named cause when there is one, otherwise the step shoppers aren't taking on that page. Every other candidate is carried as in any run.
 
 **Phase 3.** The inclusion rules run unchanged, with these additions:
 

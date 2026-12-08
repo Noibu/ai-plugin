@@ -1,14 +1,12 @@
 # Recommending an A/B test
 
-Read this when an answer will carry an A/B test action (SKILL.md, "Investigate click"), and again when the user accepts the offer.
+Read this once an answer will carry an A/B test action (SKILL.md, "Investigate click", decides when it does), and again when the user accepts the offer.
 
 The answer itself does not change: root cause, evidence table, recommended action. This file says how the test action and the closing line are written, and what to hand the `ab-testing` skill.
 
 This skill says which shoppers, which page and what to improve. The change to test is `ab-testing`'s to find: it reads the live page and finds the test.
 
 ## Before writing
-
-SKILL.md ("Investigate click") decides when an answer carries the test action. This file is read once it does.
 
 - An answer carries one test action: several causes on the same page for the same segment go into the one brief.
 - Whether the segment has enough visits for a test to reach a result is `ab-testing`'s check.
@@ -34,7 +32,7 @@ Choosing the goal:
 | The segment lands and leaves, or views products and doesn't add (the funnel stage breakdown stops before add to cart) | Increase add to cart rate | Its top landing page, or the product pages |
 | The segment adds to cart and doesn't start checkout | Increase checkout starts | The cart |
 | The segment starts checkout and doesn't complete the order | Increase checkout completes | The checkout |
-| The landing page breakdown ran and the funnel stage breakdown didn't: the page is known, the step isn't | Increase checkout completes | Its top landing page |
+| The page is known and the step isn't (a focused answer where the funnel stage breakdown didn't run) | Increase checkout completes | Its top landing page |
 
 ## What the user sees
 

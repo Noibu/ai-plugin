@@ -1,14 +1,12 @@
 # Recommending an A/B test
 
-Read this when an answer will carry an A/B test action (SKILL.md, "Investigate click"), and again when the user accepts the offer.
+Read this once an answer will carry an A/B test action (SKILL.md, "Investigate click", decides when it does), and again when the user accepts the offer.
 
 The answer itself does not change: the why, the what-next per cause, the tech-diagnosis handoffs, the offer to pull more Noibu data. This file says how the test action and the closing line are written, and what to hand the `ab-testing` skill.
 
 This skill says where the problem is and what to improve. The change to test is `ab-testing`'s to find: it reads the live page, checks what the store's platform lets it change, and finds the test.
 
 ## Before writing
-
-SKILL.md ("Investigate click") decides when an answer carries the test action. This file is read once it does.
 
 - An answer carries one test action: several causes on the same step go into the one brief.
 - Whether the page has enough visits for a test to reach a result, and whether the store's platform lets a checkout page be changed, are `ab-testing`'s checks.
