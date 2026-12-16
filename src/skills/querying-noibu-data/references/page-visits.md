@@ -7,7 +7,7 @@ Read this reference when the user asks page-level questions: per-page traffic, t
 Page-level analytics. One row per page visit. `orderBy` is REQUIRED (inside `queryInput`). Use for:
 
 - Per-page traffic: URL visit counts, per-page engagement, bounce by URL
-- User interaction — **per-page only**: `CLICKED_SELECTOR_COUNT` (total clicks), `CLICKED_SELECTORS` (CSS selectors), `CLICKED_TEXT` (text users click — best per-page CTA / rage-click / friction signal). Site-wide aggregation across sessions → `noibu_search_sessions`'s `CLICKED_TEXT`, not this tool.
+- User interaction — **per-page only**: total clicks = predefined measure `CLICKS` (`{"predefined": {"measure": "CLICKS", "measureAlias": "clicks"}}`, same count as the console heat map); `CLICKED_SELECTOR_COUNT` counts distinct elements clicked per visit, not clicks, so never sum it for a click total; `CLICKED_SELECTORS` (CSS selectors), `CLICKED_TEXT` (text users click — best per-page CTA / rage-click / friction signal). Site-wide aggregation across sessions → `noibu_search_sessions`'s `CLICKED_TEXT`, not this tool.
 - Page timing: `PAGE_VISIT_DURATION`, `PAGE_VISIT_START_TIME`, `PAGE_VISIT_END_TIME`
 - Performance / web vitals — `LCP`, `CLS`, `INP`, `FCP`, `TTFB`, `FID`. **Use
   `QUANTILE_75` first** (the canonical Core Web Vitals statistic — Google's
