@@ -147,7 +147,7 @@ A triage-board **Investigate** button arrives as a chat prompt ("Investigate thi
 
 ## A/B test hand-off
 
-Triggered by a "yes" to the offer that closes an answer ("Want me to find A/B tests for this?"), or any later request to find tests for that signal.
+Triggered by a "yes" to the offer in the A/B test action ("Want to explore A/B test ideas for this?"), or any later request to find tests for that signal.
 
 Read `references/ab-test.md` ("When the user says yes") and follow it: the `ab-testing` skill runs inline with the brief, and no slash command is shown.
 

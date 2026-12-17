@@ -2,7 +2,7 @@
 
 Read this once an answer will carry an A/B test action (SKILL.md, "Investigate click", decides when it does), and again when the user accepts the offer.
 
-The answer itself does not change: root cause, evidence table, recommended action. This file says how the test action and the closing line are written, and what to hand the `ab-testing` skill.
+The answer itself does not change: root cause, evidence table, recommended action. This file says how the test action and its offer line are written, and what to hand the `ab-testing` skill.
 
 This skill says which shoppers, which page and what to improve. The change to test is `ab-testing`'s to find: it reads the live page and finds the test.
 
@@ -50,20 +50,32 @@ Leave out the URL path when the brief has no URL. For example:
 
 > **A/B test the Summer Sale page** (/collections/summer-sale) to increase add to cart rate for shoppers from the Summer Sale paid social campaign. These shoppers land on the page and leave without adding anything, and no error, slow page or broken link explains it, so the page itself is the likely cause, not a proven one. A test shows whether changing it moves the number for these shoppers before the change reaches everyone. Check: the test's result on add to cart rate.
 
-Then end the answer with this line, on its own:
+The action then ends with this line, on a line of its own:
 
 ```markdown
-Want me to find A/B tests for this?
+Want to explore A/B test ideas for this?
 ```
 
-- **The closing line is word for word**, and it is the last line of the answer.
-- **When the answer already ends with another offer** (the full analysis, more data), the two become one closing question: "Want me to [the other offer], or find A/B tests for this?" A reply that doesn't say which gets one short question asking which. When that offer is asked with `AskUserQuestion` (the Quick answer's full-analysis question), add "Find A/B tests for this" to its options and leave the closing line out.
+The line is part of the action, not the end of the answer. In a bullet or a numbered item, it sits inside the item with an empty line of space above it. Write that as three parts, each indented to the item's text and separated by a blank line: the action, a line holding only `&nbsp;` (it renders as the empty line; a plain blank line would not), then the offer line:
+
+```markdown
+- **A/B test the Summer Sale page** (/collections/summer-sale) to increase add to cart rate for shoppers from the Summer Sale paid social campaign. These shoppers land on the page and leave without adding anything, and no error, slow page or broken link explains it, so the page itself is the likely cause, not a proven one. A test shows whether changing it moves the number for these shoppers before the change reaches everyone. Check: the test's result on add to cart rate.
+
+  &nbsp;
+
+  Want to explore A/B test ideas for this?
+```
+
+When the action is a sentence in a paragraph, the line is the next paragraph.
+
+- **The offer line is word for word**, and nothing but the `&nbsp;` line comes between it and the action. It is not repeated at the end of the answer.
+- **When the answer already ends with another offer** (the full analysis, more data), that offer stays as written at the end and the offer line stays in the action. A bare "yes" that doesn't say which gets one short question asking which. When that offer is asked with `AskUserQuestion` (the Quick answer's full-analysis question), add "Explore A/B test ideas for this" to its options and leave the offer line out.
 - **The action stops at the page, the goal and the audience.** The change to test, the expected lift and how long the test runs are `ab-testing`'s to work out. When the action beside it already names a change to the page, the test action doesn't repeat it.
-- **When the brief has a Fix first** (the same answer also found an error or a performance problem on this page): write the test action with the other inline actions, before the `tech-diagnosis` output, and open it with "Once [the problem] is fixed," because a test on a page with a known fault measures the fault. In place of the closing line, the action itself ends with "Ask me to find the tests when it is."
+- **When the brief has a Fix first** (the same answer also found an error or a performance problem on this page): write the test action with the other inline actions, before the `tech-diagnosis` output, and open it with "Once [the problem] is fixed," because a test on a page with a known fault measures the fault. In place of the offer line, the action itself ends with "Ask me to find the tests when it is."
 
 ## When the user says yes
 
-A "yes" to the closing line (or picking its option), a request to find the tests after a fix, or any later request to find tests for this signal:
+A "yes" to the offer line (or picking its option), a request to find the tests after a fix, or any later request to find tests for this signal:
 
 1. Invoke the `ab-testing` skill directly (read it via the `Read` tool using its path from the available skills list) and continue inline. Do not output a slash command or handoff text.
 2. Give it the brief as the request, in exactly this shape. `ab-testing` recognizes it by its first line:
